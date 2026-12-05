@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Simulador Clínico: Exploración del Pie Diabético e ITB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=W0Y6_DuXvHcAzDF4Vd4xqbyvdYgBLeWn0QPcrsUuI0lp71Jtr5rsJ2BHT_LLtj_7Mdz-GojLmZ78WHosabstvDWcWdD1IBFI8LdMTBux2rAhH1TvrLk6Vmw876o1gmcCwHyNZxF6gbpmUXWftpBGPIfDgzFr5DBfshK6aii3hbggyq7ak233feZ7C0_uGI88tTjVpBDKdvtGBHbErCgPIOD_di69wD2X0MWq662e-fVB2f-xnFKOptqt6JL0NqWBp0vposDsB3PQwiQZ6r2WUY7ZSA-6td1qAgDmIPReTl75EaFs4j9IL4_bWA5t1OO-9LZm9OkF3wqxmOEUbd4rog" charset="UTF-8"></script><script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b6571;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+      --error-tint: #f9ebe9;
+      --ok-tint: #e8f3ec;
+      --warning-tint: #fdf4e6;
+      --warning-text: #854f00;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.25vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03125rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1140px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      margin-top: var(--space-xs);
+    }
+
+    .lede {
+      font-size: 1.05em;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 66ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    .section-heading {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      letter-spacing: -0.012em;
+      line-height: 1.15;
+    }
+
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tabular {
+      font-family: var(--font-headline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Progress Bar */
+    .hero-block {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .progress-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .nav-pill[data-done="true"] {
+      background: var(--ok-tint);
+      border-color: var(--tertiary);
+    }
+
+    .nav-pill-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-pill-step {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+
+    .chip[data-status="ok"] {
+      background: var(--ok-tint);
+      color: var(--secondary);
+    }
+
+    .chip[data-status="alert"] {
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    .chip[data-status="warn"] {
+      background: var(--warning-tint);
+      color: var(--warning-text);
+    }
+
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Status cards & Section containers */
+    .case-section {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      scroll-margin-top: var(--space-md);
+    }
+
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .status-card[data-status="ok"] {
+      border-left-color: var(--tertiary);
+      background: var(--ok-tint);
+    }
+
+    .status-card[data-status="alert"] {
+      border-left-color: var(--error);
+      background: var(--error-tint);
+    }
+
+    .status-card[data-status="warn"] {
+      border-left-color: var(--warning);
+      background: var(--warning-tint);
+    }
+
+    .status-card[data-status="info"] {
+      border-left-color: var(--primary);
+      background: var(--surface-container-low);
+    }
+
+    .patient-banner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .patient-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    .patient-meta strong {
+      color: var(--on-surface);
+    }
+
+    /* Two-column clinical workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Mode segmented control */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: var(--space-xs);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+
+    .mode-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .mode-btn:hover:not([aria-pressed="true"]) {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Interactive Foot SVG */
+    .foot-stage {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .foot-svg-wrap {
+      width: 100%;
+      max-width: 210px;
+      margin: 0 auto;
+    }
+
+    .foot-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .test-point-btn {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    .test-point-btn:hover .point-halo {
+      opacity: 0.35;
+    }
+
+    .point-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .point-action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .point-action-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .point-action-btn[data-result="absent"] {
+      background: var(--error-tint);
+      border-color: var(--error);
+    }
+
+    .point-action-btn[data-result="present"] {
+      background: var(--ok-tint);
+      border-color: var(--tertiary);
+    }
+
+    .point-action-btn[data-result="warn"] {
+      background: var(--warning-tint);
+      border-color: var(--warning);
+    }
+
+    .readout-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .mini-kpi {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .mini-kpi[data-status="ok"] { border-left-color: var(--tertiary); }
+    .mini-kpi[data-status="alert"] { border-left-color: var(--error); }
+    .mini-kpi[data-status="warn"] { border-left-color: var(--warning); }
+
+    .mini-kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mini-kpi-value {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .mini-kpi-note {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    /* Buttons & Option cards */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover { background: var(--surface-container-low); }
+
+    .btn-subtle {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-subtle:hover { background: var(--surface-container); }
+
+    .btn-subtle[data-armed="true"] {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .quiz-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .option-card:hover {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+
+    .option-card[data-state="selected-correct"] {
+      background: var(--ok-tint);
+      border-color: var(--tertiary);
+      box-shadow: inset 4px 0 0 var(--tertiary);
+    }
+
+    .option-card[data-state="selected-wrong"] {
+      background: var(--error-tint);
+      border-color: var(--error);
+      box-shadow: inset 4px 0 0 var(--error);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-headline);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-card[data-state="selected-correct"] .option-letter {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .option-card[data-state="selected-wrong"] .option-letter {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .feedback-box {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--primary);
+      background: var(--background);
+    }
+
+    .feedback-box[data-status="ok"] {
+      background: var(--ok-tint);
+      border-color: var(--tertiary);
+      border-left-color: var(--tertiary);
+    }
+
+    .feedback-box[data-status="alert"] {
+      background: var(--error-tint);
+      border-color: var(--error);
+      border-left-color: var(--error);
+    }
+
+    .feedback-box[data-status="warn"] {
+      background: var(--warning-tint);
+      border-color: var(--warning);
+      border-left-color: var(--warning);
+    }
+
+    /* ITB Calculator & Reference Scale */
+    .itb-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .input-group {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .input-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: 3px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: calc(var(--rounded) - 2px);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .range-svg-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    /* Case 3 IWGDF Matrix & Triage Cards */
+    .iwgdf-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .iwgdf-tile {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .iwgdf-tile[data-cat="0"] { border-left-color: var(--tertiary); }
+    .iwgdf-tile[data-cat="1"] { border-left-color: var(--primary); }
+    .iwgdf-tile[data-cat="2"] { border-left-color: var(--warning); }
+    .iwgdf-tile[data-cat="3"] { border-left-color: var(--error); }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .triage-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .triage-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .triage-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .triage-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    .triage-btn[data-state="correct"] {
+      background: var(--ok-tint);
+      border-color: var(--tertiary);
+      color: var(--secondary);
+    }
+
+    .triage-btn[data-state="wrong"] {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .redflags-bar {
+      background: var(--error-tint);
+      border: 1px solid var(--error);
+      border-left: var(--status-bar-width) solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+    }
+
+    /* Final Summary Card */
+    .summary-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 6px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .summary-card[data-completed="true"] {
+      border-left-color: var(--tertiary);
+    }
+
+    .takeaways-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .takeaway-item {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .takeaway-num {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sources-footer {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) 0 var(--space-lg) 0;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .itb-inputs-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-block, .case-section, .summary-card {
+        padding: var(--space-md);
+      }
+      .foot-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .readout-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- HEADER & PROGRESS -->
+      <header class="hero-block">
+        <div class="hero-top">
+          <div>
+            <span class="kicker">
+              <i data-lucide="stethoscope" aria-hidden="true" style="width:15px;height:15px;"></i>
+              Simulador Clínico Interactivo · Atención Primaria
+            </span>
+            <h1 class="title">Exploración del Pie Diabético e Índice Tobillo-Brazo (ITB)</h1>
+            <p class="lede">
+              Resuelve tres escenarios clínicos breves aplicando el protocolo IWGDF, SNS y SERGAS (guía 2023) junto con los umbrales vasculares ESC y ACC/AHA 2024: cribado neurológico, valoración hemodinámica con ITB y estratificación del riesgo.
+            </p>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:var(--space-xs);">
+            <span id="global-progress-chip" class="chip" data-status="info">Progreso: 0 / 3 casos</span>
+            <button type="button" id="reset-btn" class="btn btn-subtle" onclick="handleReset(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true" style="width:15px;height:15px;"></i>
+              Reiniciar simulación
+            </button>
+          </div>
+        </div>
+
+        <nav class="progress-strip" aria-label="Casos clínicos del simulador">
+          <button type="button" id="nav-case-1" class="nav-pill" onclick="scrollToCase('case-1')">
+            <span class="nav-pill-meta">
+              <span class="nav-pill-step">Caso 1 · Cribado Neurológico</span>
+              <span>Monofilamento 10 g e Ipswich</span>
+            </span>
+            <span id="nav-badge-1" class="chip" data-status="info">Pendiente</span>
+          </button>
+
+          <button type="button" id="nav-case-2" class="nav-pill" onclick="scrollToCase('case-2')">
+            <span class="nav-pill-meta">
+              <span class="nav-pill-step">Caso 2 · Valoración Vascular</span>
+              <span>Cálculo ITB e Incompresibilidad</span>
+            </span>
+            <span id="nav-badge-2" class="chip" data-status="info">Pendiente</span>
+          </button>
+
+          <button type="button" id="nav-case-3" class="nav-pill" onclick="scrollToCase('case-3')">
+            <span class="nav-pill-meta">
+              <span class="nav-pill-step">Caso 3 · Estratificación</span>
+              <span>Categorías IWGDF (0 a 3)</span>
+            </span>
+            <span id="nav-badge-3" class="chip" data-status="info">Pendiente</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- CASO 1: EXPLORACIÓN NEUROLÓGICA -->
+      <section id="case-1" class="case-section" aria-labelledby="case-1-title">
+        <div class="case-header">
+          <div>
+            <span class="kicker">Caso Clínico 1 · Detección de Pérdida de Sensibilidad Protectora (PSP)</span>
+            <h2 id="case-1-title" class="section-heading">Exploración neurológica con monofilamento 10 g y test de Ipswich</h2>
+          </div>
+          <span id="case-1-status-chip" class="chip" data-status="info">En curso</span>
+        </div>
+
+        <div class="patient-banner">
+          <div class="subhead">Paciente: Marta G., 64 años — Revisión anual programada</div>
+          <div class="patient-meta">
+            <span><strong>Diabetes:</strong> DM2 (11 años de evolución)</span>
+            <span><strong>HbA1c:</strong> 7,9%</span>
+            <span><strong>Síntomas:</strong> Hormigueo plantar nocturno</span>
+            <span><strong>Inspección visual:</strong> Hiperqueratosis (callosidad) plantar medial, sin úlceras activas</span>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Left: Interactive Foot Schematic -->
+          <div class="panel-box">
+            <div>
+              <h3 class="subhead">1. Explora los puntos anatómicos del pie derecho</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Selecciona la técnica y pulsa cada punto plantar para registrar la respuesta sensorial de la paciente.
+              </p>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="Técnica de cribado neurológico">
+              <button type="button" id="mode-mono-btn" class="mode-btn" aria-pressed="true" onclick="setNeuroMode('mono')">
+                Monofilamento 10 g (3 puntos)
+              </button>
+              <button type="button" id="mode-ipswich-btn" class="mode-btn" aria-pressed="false" onclick="setNeuroMode('ipswich')">
+                Test de Ipswich (sin material)
+              </button>
+            </div>
+
+            <div class="foot-stage">
+              <div class="foot-svg-wrap">
+                <svg class="foot-svg" viewBox="0 0 210 340" role="img" aria-label="Esquema plantar del pie derecho con puntos de cribado neurológico">
+                  <!-- Stylized plantar foot silhouette (Right foot) -->
+                  <path d="M 65 295 C 50 265, 48 215, 52 175 C 54 145, 42 118, 40 92 C 38 72, 48 56, 62 56 C 72 56, 76 66, 80 72 C 83 56, 92 48, 101 50 C 108 52, 110 62, 112 68 C 117 55, 127 52, 134 56 C 141 60, 140 72, 139 78 C 146 68, 155 68, 160 74 C 166 80, 161 94, 157 102 C 166 98, 174 103, 173 114 C 171 128, 161 142, 156 168 C 151 198, 147 245, 135 288 C 125 322, 82 325, 65 295 Z"
+                    fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />
+
+                  <!-- Anatomical guide lines (metatarsal arch hint) -->
+                  <path d="M 48 118 Q 104 106 160 132" fill="none" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                  <!-- Callosity hazard zone (hyperkeratosis) -->
+                  <g class="test-point-btn" onclick="triggerCallosityTip()" onkeydown="handleSvgKey(event, 'callosity')" tabindex="0" role="button" aria-label="Zona de callosidad plantar medial: precaución">
+                    <ellipse cx="95" cy="128" rx="16" ry="11" fill="var(--warning)" fill-opacity="0.24" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 2" />
+                    <text x="95" y="150" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--warning-text)">Callosidad</text>
+                  </g>
+
+                  <!-- Point 1: Pulpejo 1º dedo -->
+                  <g id="svg-pt-1" class="test-point-btn" onclick="testNeuroPoint('p1')" onkeydown="handleSvgKey(event, 'p1')" tabindex="0" role="button" aria-label="Explorar pulpejo del primer dedo">
+                    <circle class="point-halo" cx="59" cy="76" r="18" fill="var(--primary)" opacity="0.16" />
+                    <circle id="svg-dot-1" cx="59" cy="76" r="10" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" />
+                    <text x="59" y="80" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="800" fill="var(--on-surface)">1</text>
+                  </g>
+
+                  <!-- Point 2: Cabeza 1º MTT (Mono) OR Pulpejo 3º dedo (Ipswich) -->
+                  <g id="svg-pt-2" class="test-point-btn" onclick="testNeuroPoint('p2')" onkeydown="handleSvgKey(event, 'p2')" tabindex="0" role="button" aria-label="Explorar segundo punto anatómico">
+                    <circle class="point-halo" cx="62" cy="128" r="18" fill="var(--primary)" opacity="0.16" />
+                    <circle id="svg-dot-2" cx="62" cy="128" r="10" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" />
+                    <text id="svg-txt-2" x="62" y="132" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="800" fill="var(--on-surface)">2</text>
+                  </g>
+
+                  <!-- Point 3: Cabeza 5º MTT (Mono) OR Pulpejo 5º dedo (Ipswich) -->
+                  <g id="svg-pt-3" class="test-point-btn" onclick="testNeuroPoint('p3')" onkeydown="handleSvgKey(event, 'p3')" tabindex="0" role="button" aria-label="Explorar tercer punto anatómico">
+                    <circle class="point-halo" cx="148" cy="144" r="18" fill="var(--primary)" opacity="0.16" />
+                    <circle id="svg-dot-3" cx="148" cy="144" r="10" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" />
+                    <text id="svg-txt-3" x="148" y="148" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="800" fill="var(--on-surface)">3</text>
+                  </g>
+
+                  <!-- Legend inside SVG footer -->
+                  <text x="105" y="334" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="600" fill="var(--on-surface-variant)">Planta · Pie Derecho (evitar callosidad)</text>
+                </svg>
+              </div>
+
+              <div class="point-list">
+                <div style="font-family:var(--font-label); font-size:var(--label-size); font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--on-surface-variant);" id="neuro-list-title">
+                  Puntos de Monofilamento 10 g
+                </div>
+
+                <button type="button" id="btn-pt-1" class="point-action-btn" onclick="testNeuroPoint('p1')">
+                  <span id="lbl-pt-1"><strong>1. Pulpejo 1.º dedo</strong></span>
+                  <span id="res-pt-1" class="chip" data-status="info">Explorar</span>
+                </button>
+
+                <button type="button" id="btn-pt-2" class="point-action-btn" onclick="testNeuroPoint('p2')">
+                  <span id="lbl-pt-2"><strong>2. Cabeza 1.º metatarsiano</strong></span>
+                  <span id="res-pt-2" class="chip" data-status="info">Explorar</span>
+                </button>
+
+                <button type="button" id="btn-pt-3" class="point-action-btn" onclick="testNeuroPoint('p3')">
+                  <span id="lbl-pt-3"><strong>3. Cabeza 5.º metatarsiano</strong></span>
+                  <span id="res-pt-3" class="chip" data-status="info">Explorar</span>
+                </button>
+
+                <button type="button" id="btn-callosity" class="point-action-btn" data-result="warn" onclick="triggerCallosityTip()">
+                  <span><strong>Zona con callosidad</strong> (prueba)</span>
+                  <span class="chip" data-status="warn">Ver regla</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="neuro-callosity-note" class="feedback-box" data-status="info" style="display:none;"></div>
+
+            <div class="readout-row">
+              <div class="mini-kpi" id="kpi-neuro-tested">
+                <span class="mini-kpi-label">Puntos explorados</span>
+                <div class="mini-kpi-value" id="val-neuro-tested">0 / 3</div>
+                <div class="mini-kpi-note" id="note-neuro-tested">Pulsa los 3 puntos para completar</div>
+              </div>
+              <div class="mini-kpi" id="kpi-neuro-lost">
+                <span class="mini-kpi-label">Puntos sin sensibilidad</span>
+                <div class="mini-kpi-value" id="val-neuro-lost">0 / 3</div>
+                <div class="mini-kpi-note" id="note-neuro-lost">Criterio PSP: ≥ 2 puntos insensibles</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Clinical Decision -->
+          <div class="panel-box">
+            <div>
+              <h3 class="subhead">2. Decisión clínica: interpretación neurológica</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Regla operativa: familiarizar primero en la mano, aplicar perpendicular 1–2 s (ojos cerrados) evitando callosidades. En Ipswich, tocar suavemente 1.º, 3.º y 5.º dedo.
+              </p>
+            </div>
+
+            <div class="status-card" data-status="info" style="padding:var(--space-sm) var(--space-md);">
+              <div style="font-weight:700; color:var(--on-surface);">Pregunta de decisión</div>
+              <p style="margin:4px 0 0 0; font-size:0.94rem;">
+                Marta no percibe el estímulo en <strong>2 de los 3 puntos</strong> evaluados (tanto con monofilamento 10 g como en el test táctil de Ipswich). ¿Cuál es la conclusión clínica correcta?
+              </p>
+            </div>
+
+            <div class="quiz-stack" role="group" aria-label="Opciones de decisión neurológica">
+              <button type="button" id="q1-opt-a" class="option-card" onclick="answerCase1('a')">
+                <span class="option-letter">A</span>
+                <span><strong>Sensibilidad conservada:</strong> al percibir al menos 1 de los 3 puntos, se descarta neuropatía protectora y no requiere medidas preventivas adicionales.</span>
+              </button>
+
+              <button type="button" id="q1-opt-b" class="option-card" onclick="answerCase1('b')">
+                <span class="option-letter">B</span>
+                <span><strong>Pérdida de Sensibilidad Protectora (PSP) confirmada:</strong> fallar ≥ 2 de 3 puntos indica neuropatía de riesgo; el pie no avisa ante traumatismos o calzado inadecuado.</span>
+              </button>
+
+              <button type="button" id="q1-opt-c" class="option-card" onclick="answerCase1('c')">
+                <span class="option-letter">C</span>
+                <span><strong>Resultado no válido:</strong> debe repetirse presionando el monofilamento directamente sobre la callosidad plantar para comprobar la percepción profunda.</span>
+              </button>
+            </div>
+
+            <div id="q1-feedback" class="feedback-box" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASO 2: EVALUACIÓN VASCULAR E ITB -->
+      <section id="case-2" class="case-section" aria-labelledby="case-2-title">
+        <div class="case-header">
+          <div>
+            <span class="kicker">Caso Clínico 2 · Cribado Vascular y Hemodinámica Distal</span>
+            <h2 id="case-2-title" class="section-heading">Cálculo de ITB e incompresibilidad arterial (&gt; 1,40)</h2>
+          </div>
+          <span id="case-2-status-chip" class="chip" data-status="info">En curso</span>
+        </div>
+
+        <div class="patient-banner">
+          <div class="subhead">Paciente: Roberto L., 71 años — Sospecha de EAP e historia de diabetes prolongada</div>
+          <div class="patient-meta">
+            <span><strong>Antecedentes:</strong> DM2 (18 años), nefropatía diabética</span>
+            <span><strong>Palpación manual:</strong> Pulsos pedio y tibial posterior muy débiles</span>
+            <span><strong>Precaución técnica:</strong> No superar nunca 190 mmHg de inflado del manguito</span>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Left: Live ITB Calculator & Reference Band -->
+          <div class="panel-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <div>
+                <h3 class="subhead">1. Calculadora interactiva de ITB</h3>
+                <p style="margin:2px 0 0 0; font-size:0.88rem; color:var(--on-surface-variant);">
+                  Datos precargados de Roberto. Compara la fórmula estándar y el criterio IWGDF 2023.
+                </p>
+              </div>
+              <div class="preset-row" aria-label="Escenarios precargados de ITB">
+                <button type="button" id="preset-roberto" class="preset-btn" aria-pressed="true" onclick="loadItbPreset('roberto')">Caso Roberto</button>
+                <button type="button" id="preset-normal" class="preset-btn" aria-pressed="false" onclick="loadItbPreset('normal')">Normal</button>
+                <button type="button" id="preset-critica" class="preset-btn" aria-pressed="false" onclick="loadItbPreset('critica')">Isquemia crítica</button>
+              </div>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="Método de cálculo del numerador ITB">
+              <button type="button" id="itb-method-std" class="mode-btn" aria-pressed="true" onclick="setItbMethod('standard')">
+                Fórmula Estándar (mayor TAS pie)
+              </button>
+              <button type="button" id="itb-method-iwgdf" class="mode-btn" aria-pressed="false" onclick="setItbMethod('iwgdf')">
+                Guía IWGDF (menor TAS pie)
+              </button>
+            </div>
+
+            <div class="itb-inputs-grid">
+              <!-- Arms -->
+              <div class="input-group">
+                <span class="input-group-title">Brazos (Denominador)</span>
+                <div>
+                  <label class="field-label" for="tas-arm-r">Brazo Dcho (mmHg)</label>
+                  <input id="tas-arm-r" class="field-input" type="number" min="50" max="240" value="124" oninput="recalcItb()">
+                </div>
+                <div>
+                  <label class="field-label" for="tas-arm-l">Brazo Izq (mmHg)</label>
+                  <input id="tas-arm-l" class="field-input" type="number" min="50" max="240" value="128" oninput="recalcItb()">
+                </div>
+              </div>
+
+              <!-- Right Ankle -->
+              <div class="input-group">
+                <span class="input-group-title">Tobillo Derecho</span>
+                <div>
+                  <label class="field-label" for="tas-ankle-rp">A. Pedia Dcha (mmHg)</label>
+                  <input id="tas-ankle-rp" class="field-input" type="number" min="20" max="250" value="188" oninput="recalcItb()">
+                </div>
+                <div>
+                  <label class="field-label" for="tas-ankle-rt">A. Tibial Post. Dcha (mmHg)</label>
+                  <input id="tas-ankle-rt" class="field-input" type="number" min="20" max="250" value="182" oninput="recalcItb()">
+                </div>
+              </div>
+
+              <!-- Left Ankle -->
+              <div class="input-group">
+                <span class="input-group-title">Tobillo Izquierdo</span>
+                <div>
+                  <label class="field-label" for="tas-ankle-lp">A. Pedia Izq (mmHg)</label>
+                  <input id="tas-ankle-lp" class="field-input" type="number" min="20" max="250" value="108" oninput="recalcItb()">
+                </div>
+                <div>
+                  <label class="field-label" for="tas-ankle-lt">A. Tibial Post. Izq (mmHg)</label>
+                  <input id="tas-ankle-lt" class="field-input" type="number" min="20" max="250" value="96" oninput="recalcItb()">
+                </div>
+              </div>
+            </div>
+
+            <div id="itb-safety-warning" class="feedback-box" data-status="warn" style="display:none;"></div>
+
+            <!-- Live Computed Readouts -->
+            <div class="readout-row">
+              <div class="mini-kpi" id="kpi-itb-right">
+                <span class="mini-kpi-label">ITB Derecho (<span id="formula-right-txt">188 / 128</span>)</span>
+                <div class="mini-kpi-value" id="val-itb-right">1.47</div>
+                <div class="mini-kpi-note" id="note-itb-right">Arterias no compresibles (&gt; 1,40)</div>
+              </div>
+
+              <div class="mini-kpi" id="kpi-itb-left">
+                <span class="mini-kpi-label">ITB Izquierdo (<span id="formula-left-txt">108 / 128</span>)</span>
+                <div class="mini-kpi-value" id="val-itb-left">0.84</div>
+                <div class="mini-kpi-note" id="note-itb-left">EAP leve (&lt; 0,90)</div>
+              </div>
+            </div>
+
+            <!-- Visual Target Reference-Range SVG Band -->
+            <div class="range-svg-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-family:var(--font-headline); font-size:0.86rem; font-weight:700; color:var(--on-surface);">
+                  Banda de referencia ITB (ESC / ACC-AHA 2024)
+                </span>
+                <span style="font-size:0.78rem; color:var(--on-surface-variant);">
+                  Rango normal: 1,00 – 1,40
+                </span>
+              </div>
+              <svg id="itb-range-svg" viewBox="0 0 480 96" style="width:100%; height:auto; display:block;" role="img" aria-label="Gráfico de rango de referencia del Índice Tobillo-Brazo de 0.30 a 1.70">
+                <!-- Track regions: scale 0.30 (x=20) to 1.70 (x=460), width=440, 1 unit = 314.285 px -->
+                <!-- < 0.90: 0.30 to 0.90 -> x=20 to x=208.6 -->
+                <rect x="20" y="34" width="188.6" height="20" rx="3" fill="var(--error)" fill-opacity="0.16" />
+                <!-- 0.90 to 1.00 (borderline): x=208.6 to x=240 -->
+                <rect x="208.6" y="34" width="31.4" height="20" fill="var(--warning)" fill-opacity="0.24" />
+                <!-- 1.00 to 1.40 (normal target band): x=240 to x=365.7 -->
+                <rect x="240" y="34" width="125.7" height="20" fill="var(--tertiary)" fill-opacity="0.18" />
+                <!-- > 1.40 (non-compressible): x=365.7 to x=460 -->
+                <rect x="365.7" y="34" width="94.3" height="20" rx="3" fill="var(--error)" fill-opacity="0.16" />
+
+                <!-- Threshold dashed lines -->
+                <line x1="208.6" y1="26" x2="208.6" y2="62" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="3 2" />
+                <line x1="240" y1="26" x2="240" y2="62" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="3 2" />
+                <line x1="365.7" y1="26" x2="365.7" y2="62" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="3 2" />
+
+                <!-- Region text labels -->
+                <text x="114" y="48" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="700" fill="var(--error)">EAP (&lt; 0,90)</text>
+                <text x="224" y="23" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9" font-weight="600" fill="var(--warning-text)">Límite</text>
+                <text x="303" y="48" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="700" fill="var(--secondary)">Normal (1,00–1,40)</text>
+                <text x="413" y="48" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--error)">No compresible</text>
+
+                <!-- Axis ticks -->
+                <text x="20" y="76" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" fill="var(--on-surface-variant)">0,30</text>
+                <text x="208.6" y="76" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--on-surface)">0,90</text>
+                <text x="240" y="76" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--on-surface)">1,00</text>
+                <text x="365.7" y="76" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--on-surface)">1,40</text>
+                <text x="460" y="76" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" fill="var(--on-surface-variant)">1,70</text>
+
+                <!-- Dynamic Marker: Left Foot -->
+                <g id="svg-marker-left" transform="translate(190, 0)">
+                  <line x1="0" y1="28" x2="0" y2="60" stroke="var(--primary)" stroke-width="2.5" />
+                  <circle cx="0" cy="44" r="6" fill="var(--primary)" stroke="var(--background)" stroke-width="2" />
+                  <rect x="-24" y="2" width="48" height="17" rx="4" fill="var(--primary)" />
+                  <text id="svg-txt-left" x="0" y="14" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--on-primary)">Izq 0,84</text>
+                </g>
+
+                <!-- Dynamic Marker: Right Foot -->
+                <g id="svg-marker-right" transform="translate(388, 0)">
+                  <line x1="0" y1="28" x2="0" y2="60" stroke="var(--error)" stroke-width="2.5" />
+                  <circle cx="0" cy="44" r="6" fill="var(--error)" stroke="var(--background)" stroke-width="2" />
+                  <rect x="-26" y="77" width="52" height="17" rx="4" fill="var(--error)" />
+                  <text id="svg-txt-right" x="0" y="89" text-anchor="middle" font-family="Figtree, sans-serif" font-size="9.5" font-weight="700" fill="var(--on-error)">Dch 1,47</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: Two Quick Vascular Clinical Decisions -->
+          <div class="panel-box">
+            <div>
+              <h3 class="subhead">2. Toma de decisiones sobre Roberto</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Responde a las dos decisiones clave utilizando los valores calculados para Roberto (asegúrate de tener cargado el «Caso Roberto»).
+              </p>
+            </div>
+
+            <!-- Question 2A -->
+            <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+              <div style="font-weight:700; font-size:0.94rem;">
+                A. Con el método estándar, el ITB derecho es <strong>1,47</strong> y el izquierdo <strong>0,84</strong>. ¿Qué significa el valor izquierdo (0,84)?
+              </div>
+              <div class="quiz-stack" role="group" aria-label="Decisión 2A sobre ITB izquierdo">
+                <button type="button" id="q2a-opt-a" class="option-card" onclick="answerCase2A('a')">
+                  <span class="option-letter">A</span>
+                  <span>Valor normal; no existe enfermedad arterial periférica en el pie izquierdo.</span>
+                </button>
+                <button type="button" id="q2a-opt-b" class="option-card" onclick="answerCase2A('b')">
+                  <span class="option-letter">B</span>
+                  <span><strong>EAP confirmada (&lt; 0,90):</strong> sugiere obstrucción arterial y exige control estricto del riesgo cardiovascular.</span>
+                </button>
+              </div>
+              <div id="q2a-feedback" class="feedback-box" style="display:none;"></div>
+            </div>
+
+            <!-- Question 2B -->
+            <div style="display:flex; flex-direction:column; gap:var(--space-xs); padding-top:var(--space-sm); border-top:1px solid var(--outline-variant);">
+              <div style="font-weight:700; font-size:0.94rem;">
+                B. En el pie derecho, el ITB es <strong>1,47 (&gt; 1,40)</strong> pese a tener pulsos débiles. ¿Cuál es la conducta clínica obligada?
+              </div>
+              <div class="quiz-stack" role="group" aria-label="Decisión 2B sobre ITB mayor de 1.40">
+                <button type="button" id="q2b-opt-a" class="option-card" onclick="answerCase2B('a')">
+                  <span class="option-letter">A</span>
+                  <span>Dar por buena la perfusión derecha porque la presión en el tobillo supera ampliamente a la del brazo.</span>
+                </button>
+                <button type="button" id="q2b-opt-b" class="option-card" onclick="answerCase2B('b')">
+                  <span class="option-letter">B</span>
+                  <span><strong>Arterias no compresibles (esclerosis de Mönckeberg):</strong> el ITB no es fiable para descartar isquemia; remitir de forma prioritaria a <strong>Índice Dedo-Brazo (IDB)</strong> o <strong>Eco-Doppler arterial</strong>.</span>
+                </button>
+                <button type="button" id="q2b-opt-c" class="option-card" onclick="answerCase2B('c')">
+                  <span class="option-letter">C</span>
+                  <span>Localizar el pulso pedio con Doppler continuo e inflar el manguito por encima de 220 mmHg para confirmar el cierre arterial.</span>
+                </button>
+              </div>
+              <div id="q2b-feedback" class="feedback-box" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASO 3: ESTRATIFICACIÓN IWGDF -->
+      <section id="case-3" class="case-section" aria-labelledby="case-3-title">
+        <div class="case-header">
+          <div>
+            <span class="kicker">Caso Clínico 3 · Clasificación del Pie de Riesgo (IWGDF / SNS / SERGAS)</span>
+            <h2 id="case-3-title" class="section-heading">Estratificación del riesgo de ulceración (Categorías 0 a 3)</h2>
+          </div>
+          <span id="case-3-status-chip" class="chip" data-status="info">0 / 3 pacientes</span>
+        </div>
+
+        <!-- Reference Strip -->
+        <div class="iwgdf-legend" aria-label="Guía rápida de categorías IWGDF">
+          <div class="iwgdf-tile" data-cat="0">
+            <span class="chip" data-status="ok">Categoría 0 · Muy Bajo</span>
+            <div style="font-weight:700; margin-top:6px;">Sin PSP ni EAP</div>
+            <div style="font-size:0.86rem; color:var(--on-surface-variant);">Cribado: <strong>Anual (cada 12 meses)</strong></div>
+          </div>
+          <div class="iwgdf-tile" data-cat="1">
+            <span class="chip" data-status="info">Categoría 1 · Bajo</span>
+            <div style="font-weight:700; margin-top:6px;">PSP o EAP aislada</div>
+            <div style="font-size:0.86rem; color:var(--on-surface-variant);">Cribado: <strong>Semestral (cada 6 meses)</strong></div>
+          </div>
+          <div class="iwgdf-tile" data-cat="2">
+            <span class="chip" data-status="warn">Categoría 2 · Moderado</span>
+            <div style="font-weight:700; margin-top:6px;">PSP + EAP, o PSP/EAP + deformidad</div>
+            <div style="font-size:0.86rem; color:var(--on-surface-variant);">Cribado: <strong>Cada 3 a 6 meses</strong></div>
+          </div>
+          <div class="iwgdf-tile" data-cat="3">
+            <span class="chip" data-status="alert">Categoría 3 · Alto</span>
+            <div style="font-weight:700; margin-top:6px;">Úlcera/amputación previa o nefropatía</div>
+            <div style="font-size:0.86rem; color:var(--on-surface-variant);">Cribado: <strong>Cada 1 a 3 meses</strong></div>
+          </div>
+        </div>
+
+        <p style="margin:0; font-size:0.95rem; color:var(--on-surface-variant);">
+          Asigna la categoría IWGDF y frecuencia de revisión correcta para cada uno de los tres pacientes de tu cupo:
+        </p>
+
+        <div class="triage-grid">
+          <!-- Patient A -->
+          <article class="triage-card" aria-label="Paciente A: Sofía">
+            <div>
+              <span class="chip" data-status="info">Paciente 1</span>
+              <h3 class="subhead" style="margin-top:6px;">Sofía M., 56 años (DM2)</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Monofilamento normal (3/3), pulsos presentes y simétricos (ITB 1,10), sin deformidades ni antecedentes de úlceras o nefropatía.
+              </p>
+            </div>
+            <div>
+              <div class="triage-choices">
+                <button type="button" id="c3-p1-0" class="triage-btn" onclick="answerCase3('p1', '0')"><span>Cat. 0 · Muy Bajo</span><small>Cada 12 meses</small></button>
+                <button type="button" id="c3-p1-1" class="triage-btn" onclick="answerCase3('p1', '1')"><span>Cat. 1 · Bajo</span><small>Cada 6 meses</small></button>
+                <button type="button" id="c3-p1-2" class="triage-btn" onclick="answerCase3('p1', '2')"><span>Cat. 2 · Moderado</span><small>Cada 3–6 meses</small></button>
+                <button type="button" id="c3-p1-3" class="triage-btn" onclick="answerCase3('p1', '3')"><span>Cat. 3 · Alto</span><small>Cada 1–3 meses</small></button>
+              </div>
+              <div id="c3-p1-fb" class="feedback-box" style="display:none; margin-top:var(--space-sm);"></div>
+            </div>
+          </article>
+
+          <!-- Patient B -->
+          <article class="triage-card" aria-label="Paciente B: Lucía">
+            <div>
+              <span class="chip" data-status="info">Paciente 2</span>
+              <h3 class="subhead" style="margin-top:6px;">Lucía R., 67 años (DM2)</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Presenta PSP confirmada (falla 2/3 en monofilamento) asociada a <strong>hallux valgus y dedos en garra</strong>. ITB normal (1,04). Sin úlcera previa.
+              </p>
+            </div>
+            <div>
+              <div class="triage-choices">
+                <button type="button" id="c3-p2-0" class="triage-btn" onclick="answerCase3('p2', '0')"><span>Cat. 0 · Muy Bajo</span><small>Cada 12 meses</small></button>
+                <button type="button" id="c3-p2-1" class="triage-btn" onclick="answerCase3('p2', '1')"><span>Cat. 1 · Bajo</span><small>Cada 6 meses</small></button>
+                <button type="button" id="c3-p2-2" class="triage-btn" onclick="answerCase3('p2', '2')"><span>Cat. 2 · Moderado</span><small>Cada 3–6 meses</small></button>
+                <button type="button" id="c3-p2-3" class="triage-btn" onclick="answerCase3('p2', '3')"><span>Cat. 3 · Alto</span><small>Cada 1–3 meses</small></button>
+              </div>
+              <div id="c3-p2-fb" class="feedback-box" style="display:none; margin-top:var(--space-sm);"></div>
+            </div>
+          </article>
+
+          <!-- Patient C -->
+          <article class="triage-card" aria-label="Paciente C: Roberto">
+            <div>
+              <span class="chip" data-status="info">Paciente 3</span>
+              <h3 class="subhead" style="margin-top:6px;">Roberto L., 71 años (Caso 2)</h3>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--on-surface-variant);">
+                Sin úlcera activa actual, pero presenta EAP (ITB izq 0,84 / art. no compresibles dcha) y diagnóstico de <strong>nefropatía diabética</strong>.
+              </p>
+            </div>
+            <div>
+              <div class="triage-choices">
+                <button type="button" id="c3-p3-0" class="triage-btn" onclick="answerCase3('p3', '0')"><span>Cat. 0 · Muy Bajo</span><small>Cada 12 meses</small></button>
+                <button type="button" id="c3-p3-1" class="triage-btn" onclick="answerCase3('p3', '1')"><span>Cat. 1 · Bajo</span><small>Cada 6 meses</small></button>
+                <button type="button" id="c3-p3-2" class="triage-btn" onclick="answerCase3('p3', '2')"><span>Cat. 2 · Moderado</span><small>Cada 3–6 meses</small></button>
+                <button type="button" id="c3-p3-3" class="triage-btn" onclick="answerCase3('p3', '3')"><span>Cat. 3 · Alto</span><small>Cada 1–3 meses</small></button>
+              </div>
+              <div id="c3-p3-fb" class="feedback-box" style="display:none; margin-top:var(--space-sm);"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="redflags-bar">
+          <strong>Criterios de derivación inmediata a Unidad Especializada:</strong>
+          Isquemia crítica / dolor en reposo o <strong>ITB &lt; 0,50</strong> · Úlcera activa con signos de infección local o sistémica · Sospecha de osteomielitis o pie de Charcot agudo.
+        </div>
+      </section>
+
+      <!-- TARJETA FINAL DE RESUMEN Y TAKE-HOME MESSAGES -->
+      <section id="summary-section" class="summary-card" data-completed="false" aria-labelledby="summary-title">
+        <div class="case-header" style="border-bottom:1px solid var(--outline-variant); padding-bottom:var(--space-sm);">
+          <div>
+            <span class="kicker">Cierre del Taller · Síntesis Operativa</span>
+            <h2 id="summary-title" class="section-heading">3 «Take-Home Messages» sobre Pie Diabético e ITB</h2>
+          </div>
+          <span id="completion-badge" class="chip" data-status="info">Completa los 3 casos para finalizar</span>
+        </div>
+
+        <div id="completion-banner" class="status-card" data-status="info">
+          <strong id="completion-banner-title">Progreso actual: 0 de 3 casos clínicos completados</strong>
+          <p id="completion-banner-text" style="margin:4px 0 0 0; font-size:0.94rem;">
+            Resuelve las decisiones clínicas de los casos 1, 2 y 3 para registrar la finalización exitosa de la actividad.
+          </p>
+        </div>
+
+        <div class="takeaways-grid">
+          <div class="takeaway-item">
+            <span class="takeaway-num">01</span>
+            <h3 class="subhead">Descalzar, observar y detectar la PSP a tiempo</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--on-surface-variant);">
+              «Si el paciente no siente, el pie no avisa». La inspección visual bilateral sin calzado y el cribado con monofilamento 10 g (evitando callosidades) o test de Ipswich detectan la pérdida de sensibilidad protectora (≥ 2 de 3 puntos fallados) antes de que aparezca la úlcera.
+            </p>
+          </div>
+
+          <div class="takeaway-item">
+            <span class="takeaway-num">02</span>
+            <h3 class="subhead">Un ITB &gt; 1,40 no es normalidad: es alerta vascular</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--on-surface-variant);">
+              Indica arterias no compresibles por calcificación media (esclerosis de Mönckeberg) y no descarta isquemia. Palpa los pulsos manualmente (el Doppler capta flujo, no pulso), nunca superes 190 mmHg de inflado y deriva a <strong>Índice Dedo-Brazo (IDB)</strong> o <strong>Eco-Doppler arterial</strong>.
+            </p>
+          </div>
+
+          <div class="takeaway-item">
+            <span class="takeaway-num">03</span>
+            <h3 class="subhead">Estratificar según IWGDF guía el seguimiento</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--on-surface-variant);">
+              Asigna la categoría 0 a 3 tras cada exploración para fijar la periodicidad preventiva (anual, semestral, cada 3–6 meses o cada 1–3 meses en alto riesgo por úlcera, amputación o nefropatía) y deriva de inmediato ante ITB &lt; 0,50, infección o Charcot agudo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="sources-footer">
+        <strong>Fuentes clínicas de referencia:</strong> Protocolo de Cribado y Estratificación IWGDF 2023; Abordaje del Pie Diabético del Sistema Nacional de Salud (SNS, 2022); Proceso Asistencial Integrado de Diabetes y Guía n.º 3 de Pie Diabético de Úlceras Fóra (SERGAS, 2023); Guías ESC 2024 y ACC/AHA 2024 para el manejo de la Enfermedad Arterial Periférica.
+      </footer>
+
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const DEFAULT_STATE = {
+      neuroMode: `mono`,
+      monoPoints: { p1: false, p2: false, p3: false },
+      ipswichPoints: { p1: false, p2: false, p3: false },
+      case1Answer: null,
+      itbMethod: `standard`,
+      itbPreset: `roberto`,
+      itbValues: { armR: 124, armL: 128, ankleRP: 188, ankleRT: 182, ankleLP: 108, ankleLT: 96 },
+      case2AAnswer: null,
+      case2BAnswer: null,
+      case3Answers: { p1: null, p2: null, p3: null }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    const NEURO_CONFIG = {
+      mono: {
+        title: `Puntos de Monofilamento 10 g`,
+        p1: { label: `1. Pulpejo 1.º dedo`, absent: true, feedback: `No siente`, svgLabel: `2`, svg2Pos: { x: 62, y: 128 }, svg3Pos: { x: 148, y: 144 } },
+        p2: { label: `2. Cabeza 1.º metatarsiano`, absent: true, feedback: `No siente` },
+        p3: { label: `3. Cabeza 5.º metatarsiano`, absent: false, feedback: `Siente` }
+      },
+      ipswich: {
+        title: `Puntos Test de Ipswich (toque 1–2 s)`,
+        p1: { label: `1. Pulpejo 1.º dedo`, absent: true, feedback: `No detecta` },
+        p2: { label: `2. Pulpejo 3.º dedo`, absent: true, feedback: `No detecta` },
+        p3: { label: `3. Pulpejo 5.º dedo`, absent: false, feedback: `Detecta` }
+      }
+    };
+
+    const ITB_PRESETS = {
+      roberto: { armR: 124, armL: 128, ankleRP: 188, ankleRT: 182, ankleLP: 108, ankleLT: 96 },
+      normal: { armR: 120, armL: 122, ankleRP: 132, ankleRT: 128, ankleLP: 130, ankleLT: 126 },
+      critica: { armR: 136, armL: 132, ankleRP: 60, ankleRT: 54, ankleLP: 88, ankleLT: 80 }
+    };
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Ignore transient host save error */
+        }
+      }
+    }
+
+    function scrollToCase(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function setNeuroMode(mode) {
+      appState.neuroMode = mode;
+      renderCase1();
+      saveState();
+    }
+
+    function handleSvgKey(evt, target) {
+      if (evt.key === `Enter` || evt.key === ` `) {
+        evt.preventDefault();
+        if (target === `callosity`) {
+          triggerCallosityTip();
+        } else {
+          testNeuroPoint(target);
+        }
+      }
+    }
+
+    function testNeuroPoint(ptKey) {
+      if (appState.neuroMode === `mono`) {
+        appState.monoPoints[ptKey] = true;
+      } else {
+        appState.ipswichPoints[ptKey] = true;
+      }
+      const noteEl = document.getElementById(`neuro-callosity-note`);
+      if (noteEl) noteEl.style.display = `none`;
+      renderCase1();
+      saveState();
+    }
+
+    function triggerCallosityTip() {
+      const noteEl = document.getElementById(`neuro-callosity-note`);
+      if (!noteEl) return;
+      noteEl.style.display = `block`;
+      noteEl.setAttribute(`data-status`, `warn`);
+      noteEl.innerHTML = `<strong>Precaución técnica:</strong> Evita aplicar el monofilamento sobre zonas de hiperqueratosis o callosidades activas porque producen falsos negativos; desplaza ligeramente el contacto a piel sana adyacente.`;
+    }
+
+    function answerCase1(opt) {
+      appState.case1Answer = opt;
+      renderCase1();
+      updateCompletionSummary();
+      saveState();
+    }
+
+    function renderCase1() {
+      const mode = appState.neuroMode;
+      const cfg = NEURO_CONFIG[mode];
+      const testedMap = mode === `mono` ? appState.monoPoints : appState.ipswichPoints;
+
+      const btnMono = document.getElementById(`mode-mono-btn`);
+      const btnIps = document.getElementById(`mode-ipswich-btn`);
+      if (btnMono) btnMono.setAttribute(`aria-pressed`, mode === `mono` ? `true` : `false`);
+      if (btnIps) btnIps.setAttribute(`aria-pressed`, mode === `ipswich` ? `true` : `false`);
+
+      const listTitle = document.getElementById(`neuro-list-title`);
+      if (listTitle) listTitle.textContent = cfg.title;
+
+      /* Move SVG points 2 & 3 depending on Monofilament vs Ipswich */
+      const pt2Group = document.getElementById(`svg-pt-2`);
+      const pt3Group = document.getElementById(`svg-pt-3`);
+      if (pt2Group && pt3Group) {
+        if (mode === `mono`) {
+          pt2Group.setAttribute(`transform`, `translate(0, 0)`);
+          pt3Group.setAttribute(`transform`, `translate(0, 0)`);
+        } else {
+          /* Move point 2 from (62, 128) to 3rd toe tip (126, 72) -> dx=64, dy=-56 */
+          pt2Group.setAttribute(`transform`, `translate(64, -56)`);
+          /* Move point 3 from (148, 144) to 5th toe tip (164, 111) -> dx=16, dy=-33 */
+          pt3Group.setAttribute(`transform`, `translate(16, -33)`);
+        }
+      }
+
+      let testedCount = 0;
+      let absentCount = 0;
+      [`p1`, `p2`, `p3`].forEach((k, idx) => {
+        const num = idx + 1;
+        const isTested = Boolean(testedMap[k]);
+        const ptCfg = cfg[k];
+        if (isTested) {
+          testedCount += 1;
+          if (ptCfg.absent) absentCount += 1;
+        }
+
+        const lbl = document.getElementById(`lbl-pt-${num}`);
+        const res = document.getElementById(`res-pt-${num}`);
+        const btn = document.getElementById(`btn-pt-${num}`);
+        const dot = document.getElementById(`svg-dot-${num}`);
+
+        if (lbl) lbl.innerHTML = `<strong>${ptCfg.label}</strong>`;
+        if (res && btn && dot) {
+          if (!isTested) {
+            res.textContent = `Explorar`;
+            res.setAttribute(`data-status`, `info`);
+            btn.removeAttribute(`data-result`);
+            dot.setAttribute(`fill`, `var(--background)`);
+            dot.setAttribute(`stroke`, `var(--primary)`);
+          } else if (ptCfg.absent) {
+            res.textContent = ptCfg.feedback;
+            res.setAttribute(`data-status`, `alert`);
+            btn.setAttribute(`data-result`, `absent`);
+            dot.setAttribute(`fill`, `var(--error-tint)`);
+            dot.setAttribute(`stroke`, `var(--error)`);
+          } else {
+            res.textContent = ptCfg.feedback;
+            res.setAttribute(`data-status`, `ok`);
+            btn.setAttribute(`data-result`, `present`);
+            dot.setAttribute(`fill`, `var(--ok-tint)`);
+            dot.setAttribute(`stroke`, `var(--tertiary)`);
+          }
+        }
+      });
+
+      const valTested = document.getElementById(`val-neuro-tested`);
+      const noteTested = document.getElementById(`note-neuro-tested`);
+      const kpiTested = document.getElementById(`kpi-neuro-tested`);
+      if (valTested && noteTested && kpiTested) {
+        valTested.textContent = `${testedCount} / 3`;
+        noteTested.textContent = testedCount === 3 ? `Exploración completa registrada` : `Pulsa los ${3 - testedCount} puntos restantes`;
+        kpiTested.setAttribute(`data-status`, testedCount === 3 ? `ok` : `info`);
+      }
+
+      const valLost = document.getElementById(`val-neuro-lost`);
+      const noteLost = document.getElementById(`note-neuro-lost`);
+      const kpiLost = document.getElementById(`kpi-neuro-lost`);
+      if (valLost && noteLost && kpiLost) {
+        valLost.textContent = `${absentCount} / 3`;
+        if (absentCount >= 2) {
+          kpiLost.setAttribute(`data-status`, `alert`);
+          noteLost.textContent = `PSP detectada (falla ≥ 2 de 3 puntos)`;
+        } else {
+          kpiLost.setAttribute(`data-status`, `info`);
+          noteLost.textContent = `Criterio PSP: ≥ 2 puntos insensibles`;
+        }
+      }
+
+      /* Render Question 1 options & feedback */
+      const opts = [`a`, `b`, `c`];
+      opts.forEach((o) => {
+        const el = document.getElementById(`q1-opt-${o}`);
+        if (!el) return;
+        el.removeAttribute(`data-state`);
+        if (appState.case1Answer === o) {
+          el.setAttribute(`data-state`, o === `b` ? `selected-correct` : `selected-wrong`);
+        }
+      });
+
+      const fb1 = document.getElementById(`q1-feedback`);
+      const chip1 = document.getElementById(`case-1-status-chip`);
+      if (fb1 && chip1) {
+        if (!appState.case1Answer) {
+          fb1.style.display = `none`;
+          chip1.textContent = `En curso`;
+          chip1.setAttribute(`data-status`, `info`);
+        } else if (appState.case1Answer === `b`) {
+          fb1.style.display = `block`;
+          fb1.setAttribute(`data-status`, `ok`);
+          fb1.innerHTML = `<strong>Correcto:</strong> Marta presenta <strong>Pérdida de Sensibilidad Protectora (PSP)</strong> confirmada (≥ 2 puntos fallados en el monofilamento de 10 g o ≥ 2 dedos no percibidos en Ipswich). Sin alerta dolorosa, cualquier rozadura puede evolucionar a úlcera.`;
+          chip1.textContent = `Completado`;
+          chip1.setAttribute(`data-status`, `ok`);
+        } else if (appState.case1Answer === `a`) {
+          fb1.style.display = `block`;
+          fb1.setAttribute(`data-status`, `alert`);
+          fb1.innerHTML = `<strong>Revisa el criterio diagnóstico:</strong> Percibir solo 1 de 3 puntos significa fallar 2 puntos, lo que confirma <strong>PSP ausente / neuropatía de riesgo</strong> tanto con monofilamento como con el test de Ipswich.`;
+          chip1.textContent = `Revisar respuesta`;
+          chip1.setAttribute(`data-status`, `warn`);
+        } else {
+          fb1.style.display = `block`;
+          fb1.setAttribute(`data-status`, `alert`);
+          fb1.innerHTML = `<strong>Técnica incorrecta:</strong> Nunca se debe aplicar el monofilamento sobre callosidades o hiperqueratosis activa; debe evitarse la callosidad y explorar piel sana adyacente.`;
+          chip1.textContent = `Revisar respuesta`;
+          chip1.setAttribute(`data-status`, `warn`);
+        }
+      }
+    }
+
+    function setItbMethod(method) {
+      appState.itbMethod = method;
+      renderCase2();
+      saveState();
+    }
+
+    function loadItbPreset(presetKey) {
+      const p = ITB_PRESETS[presetKey];
+      if (!p) return;
+      appState.itbPreset = presetKey;
+      appState.itbValues = Object.assign({}, p);
+      syncItbInputsFromState();
+      renderCase2();
+      saveState();
+    }
+
+    function syncItbInputsFromState() {
+      const v = appState.itbValues;
+      const map = {
+        'tas-arm-r': v.armR,
+        'tas-arm-l': v.armL,
+        'tas-ankle-rp': v.ankleRP,
+        'tas-ankle-rt': v.ankleRT,
+        'tas-ankle-lp': v.ankleLP,
+        'tas-ankle-lt': v.ankleLT
+      };
+      Object.keys(map).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = map[id];
+      });
+    }
+
+    function recalcItb() {
+      const getVal = (id, fallback) => {
+        const el = document.getElementById(id);
+        if (!el) return fallback;
+        const num = parseFloat(el.value);
+        return Number.isFinite(num) && num > 0 ? num : fallback;
+      };
+      appState.itbPreset = `custom`;
+      appState.itbValues = {
+        armR: getVal(`tas-arm-r`, 124),
+        armL: getVal(`tas-arm-l`, 128),
+        ankleRP: getVal(`tas-ankle-rp`, 188),
+        ankleRT: getVal(`tas-ankle-rt`, 182),
+        ankleLP: getVal(`tas-ankle-lp`, 108),
+        ankleLT: getVal(`tas-ankle-lt`, 96)
+      };
+      renderCase2();
+      saveState();
+    }
+
+    function classifyItb(val) {
+      if (val > 1.40) return { label: `Arterias no compresibles (> 1,40)`, status: `alert` };
+      if (val >= 1.00) return { label: `Normal (1,00 – 1,40)`, status: `ok` };
+      if (val >= 0.90) return { label: `ITB límite / Borderline (0,90–0,99)`, status: `warn` };
+      if (val >= 0.71) return { label: `EAP leve (< 0,90)`, status: `alert` };
+      if (val >= 0.50) return { label: `EAP moderada (< 0,90)`, status: `alert` };
+      return { label: `Isquemia severa / crítica (< 0,50)`, status: `alert` };
+    }
+
+    function answerCase2A(opt) {
+      appState.case2AAnswer = opt;
+      renderCase2();
+      updateCompletionSummary();
+      saveState();
+    }
+
+    function answerCase2B(opt) {
+      appState.case2BAnswer = opt;
+      renderCase2();
+      updateCompletionSummary();
+      saveState();
+    }
+
+    function renderCase2() {
+      const btnStd = document.getElementById(`itb-method-std`);
+      const btnIwg = document.getElementById(`itb-method-iwgdf`);
+      if (btnStd) btnStd.setAttribute(`aria-pressed`, appState.itbMethod === `standard` ? `true` : `false`);
+      if (btnIwg) btnIwg.setAttribute(`aria-pressed`, appState.itbMethod === `iwgdf` ? `true` : `false`);
+
+      [`roberto`, `normal`, `critica`].forEach((k) => {
+        const pb = document.getElementById(`preset-${k}`);
+        if (pb) pb.setAttribute(`aria-pressed`, appState.itbPreset === k ? `true` : `false`);
+      });
+
+      const v = appState.itbValues;
+      const denom = Math.max(v.armR, v.armL);
+      const numR = appState.itbMethod === `standard` ? Math.max(v.ankleRP, v.ankleRT) : Math.min(v.ankleRP, v.ankleRT);
+      const numL = appState.itbMethod === `standard` ? Math.max(v.ankleLP, v.ankleLT) : Math.min(v.ankleLP, v.ankleLT);
+
+      const itbR = denom > 0 ? numR / denom : 0;
+      const itbL = denom > 0 ? numL / denom : 0;
+
+      const clsR = classifyItb(itbR);
+      const clsL = classifyItb(itbL);
+
+      /* Safety cap check > 190 mmHg */
+      const maxAnkle = Math.max(v.ankleRP, v.ankleRT, v.ankleLP, v.ankleLT, v.armR, v.armL);
+      const warnBox = document.getElementById(`itb-safety-warning`);
+      if (warnBox) {
+        if (maxAnkle > 190) {
+          warnBox.style.display = `block`;
+          warnBox.innerHTML = `<strong>Alerta de seguridad (&gt; 190 mmHg):</strong> El protocolo establece <strong>no sobrepasar nunca los 190 mmHg de inflado</strong> por riesgo de trombosis secundaria. Si el flujo persiste a 190 mmHg, detener la prueba y derivar a IDB o Eco-Doppler.`;
+        } else {
+          warnBox.style.display = `none`;
+        }
+      }
+
+      const fmt = (n) => n.toFixed(2).replace(`.`, `,`);
+
+      const fR = document.getElementById(`formula-right-txt`);
+      const vR = document.getElementById(`val-itb-right`);
+      const nR = document.getElementById(`note-itb-right`);
+      const kR = document.getElementById(`kpi-itb-right`);
+      if (fR && vR && nR && kR) {
+        fR.textContent = `${numR} / ${denom}`;
+        vR.textContent = fmt(itbR);
+        nR.textContent = clsR.label;
+        kR.setAttribute(`data-status`, clsR.status);
+      }
+
+      const fL = document.getElementById(`formula-left-txt`);
+      const vL = document.getElementById(`val-itb-left`);
+      const nL = document.getElementById(`note-itb-left`);
+      const kL = document.getElementById(`kpi-itb-left`);
+      if (fL && vL && nL && kL) {
+        fL.textContent = `${numL} / ${denom}`;
+        vL.textContent = fmt(itbL);
+        nL.textContent = clsL.label;
+        kL.setAttribute(`data-status`, clsL.status);
+      }
+
+      /* Map ITB (0.30..1.70) to SVG x (20..460) */
+      const toX = (val) => {
+        const clamped = Math.max(0.30, Math.min(1.70, val));
+        return 20 + ((clamped - 0.30) / 1.40) * 440;
+      };
+      const mL = document.getElementById(`svg-marker-left`);
+      const tL = document.getElementById(`svg-txt-left`);
+      if (mL && tL) {
+        mL.setAttribute(`transform`, `translate(${toX(itbL).toFixed(1)}, 0)`);
+        tL.textContent = `Izq ${fmt(itbL)}`;
+      }
+      const mR = document.getElementById(`svg-marker-right`);
+      const tR = document.getElementById(`svg-txt-right`);
+      if (mR && tR) {
+        mR.setAttribute(`transform`, `translate(${toX(itbR).toFixed(1)}, 0)`);
+        tR.textContent = `Dch ${fmt(itbR)}`;
+      }
+
+      /* Decision 2A */
+      [`a`, `b`].forEach((o) => {
+        const el = document.getElementById(`q2a-opt-${o}`);
+        if (!el) return;
+        el.removeAttribute(`data-state`);
+        if (appState.case2AAnswer === o) {
+          el.setAttribute(`data-state`, o === `b` ? `selected-correct` : `selected-wrong`);
+        }
+      });
+
+      const fb2a = document.getElementById(`q2a-feedback`);
+      if (fb2a) {
+        if (!appState.case2AAnswer) {
+          fb2a.style.display = `none`;
+        } else if (appState.case2AAnswer === `b`) {
+          fb2a.style.display = `block`;
+          fb2a.setAttribute(`data-status`, `ok`);
+          fb2a.innerHTML = `<strong>Correcto:</strong> Todo ITB &lt; 0,90 confirma Enfermedad Arterial Periférica (EAP) y reclasifica al paciente a riesgo cardiovascular alto, obligando a optimizar el control sistémico (LDL &lt; 55 mg/dL y antiagregación). Con criterio IWGDF (0,75) el cribado es aún más precoz.`;
+        } else {
+          fb2a.style.display = `block`;
+          fb2a.setAttribute(`data-status`, `alert`);
+          fb2a.innerHTML = `<strong>Incorrecto:</strong> El rango normal según las guías ESC/ACC-AHA 2024 es de 1,00 a 1,40. Un valor de 0,84 (&lt; 0,90) confirma EAP.`;
+        }
+      }
+
+      /* Decision 2B */
+      [`a`, `b`, `c`].forEach((o) => {
+        const el = document.getElementById(`q2b-opt-${o}`);
+        if (!el) return;
+        el.removeAttribute(`data-state`);
+        if (appState.case2BAnswer === o) {
+          el.setAttribute(`data-state`, o === `b` ? `selected-correct` : `selected-wrong`);
+        }
+      });
+
+      const fb2b = document.getElementById(`q2b-feedback`);
+      if (fb2b) {
+        if (!appState.case2BAnswer) {
+          fb2b.style.display = `none`;
+        } else if (appState.case2BAnswer === `b`) {
+          fb2b.style.display = `block`;
+          fb2b.setAttribute(`data-status`, `ok`);
+          fb2b.innerHTML = `<strong>Exacto:</strong> Un ITB &gt; 1,40 indica arterias no compresibles por calcificación de la capa media (esclerosis de Mönckeberg), frecuente en DM y nefropatía. Es obligado derivar a <strong>Índice Dedo-Brazo (IDB)</strong> —las arterias digitales apenas se calcifican— o <strong>Eco-Doppler arterial</strong>.`;
+        } else if (appState.case2BAnswer === `a`) {
+          fb2b.style.display = `block`;
+          fb2b.setAttribute(`data-status`, `alert`);
+          fb2b.innerHTML = `<strong>Trampa clínica en diabetes:</strong> Un ITB &gt; 1,40 es un valor falsamente elevado por rigidez arterial, nunca un signo de buena perfusión.`;
+        } else {
+          fb2b.style.display = `block`;
+          fb2b.setAttribute(`data-status`, `alert`);
+          fb2b.innerHTML = `<strong>Dos errores críticos:</strong> Primero, los pulsos se palpan manualmente (el Doppler capta flujo, no pulso). Segundo, nunca debe superarse los 190 mmHg de inflado por riesgo de trombosis secundaria.`;
+        }
+      }
+
+      const chip2 = document.getElementById(`case-2-status-chip`);
+      if (chip2) {
+        if (appState.case2AAnswer === `b` && appState.case2BAnswer === `b`) {
+          chip2.textContent = `Completado`;
+          chip2.setAttribute(`data-status`, `ok`);
+        } else if (appState.case2AAnswer || appState.case2BAnswer) {
+          chip2.textContent = `1 / 2 decisiones`;
+          chip2.setAttribute(`data-status`, `warn`);
+        } else {
+          chip2.textContent = `En curso`;
+          chip2.setAttribute(`data-status`, `info`);
+        }
+      }
+    }
+
+    const CASE3_SOLUTIONS = {
+      p1: {
+        correct: `0`,
+        okMsg: `<strong>Correcto (Cat. 0 · Anual):</strong> Sin PSP ni EAP ni antecedentes de riesgo, el cribado preventivo se realiza cada 12 meses.`,
+        errMsg: `<strong>Revisa los criterios:</strong> Sofía no tiene PSP (monofilamento normal) ni EAP (ITB 1,10). Corresponde a Categoría 0 (Muy Bajo).`
+      },
+      p2: {
+        correct: `2`,
+        okMsg: `<strong>Correcto (Cat. 2 · Cada 3–6 meses):</strong> La presencia de PSP junto con deformidades estructurales (hallux valgus y dedos en garra) eleva el riesgo a Moderado.`,
+        errMsg: `<strong>Atención a las deformidades:</strong> PSP aislada sería Cat. 1, pero al sumarse deformidades estructurales pasa automáticamente a Categoría 2 (Moderado).`
+      },
+      p3: {
+        correct: `3`,
+        okMsg: `<strong>Correcto (Cat. 3 · Cada 1–3 meses):</strong> La enfermedad renal crónica / nefropatía clasifica siempre como Alto Riesgo (Categoría 3), al igual que las úlceras o amputaciones previas.`,
+        errMsg: `<strong>Criterio clave IWGDF:</strong> Aunque no tenga úlcera previa, la presencia de <strong>nefropatía diabética</strong> clasifica siempre al paciente en Categoría 3 (Alto Riesgo).`
+      }
+    };
+
+    function answerCase3(patientKey, cat) {
+      appState.case3Answers[patientKey] = cat;
+      renderCase3();
+      updateCompletionSummary();
+      saveState();
+    }
+
+    function renderCase3() {
+      let solvedCount = 0;
+      [`p1`, `p2`, `p3`].forEach((pk) => {
+        const chosen = appState.case3Answers[pk];
+        const sol = CASE3_SOLUTIONS[pk];
+        if (chosen === sol.correct) solvedCount += 1;
+
+        [`0`, `1`, `2`, `3`].forEach((c) => {
+          const btn = document.getElementById(`c3-${pk}-${c}`);
+          if (!btn) return;
+          btn.removeAttribute(`data-state`);
+          if (chosen === c) {
+            btn.setAttribute(`data-state`, c === sol.correct ? `correct` : `wrong`);
+          }
+        });
+
+        const fb = document.getElementById(`c3-${pk}-fb`);
+        if (fb) {
+          if (!chosen) {
+            fb.style.display = `none`;
+          } else if (chosen === sol.correct) {
+            fb.style.display = `block`;
+            fb.setAttribute(`data-status`, `ok`);
+            fb.innerHTML = sol.okMsg;
+          } else {
+            fb.style.display = `block`;
+            fb.setAttribute(`data-status`, `alert`);
+            fb.innerHTML = sol.errMsg;
+          }
+        }
+      });
+
+      const chip3 = document.getElementById(`case-3-status-chip`);
+      if (chip3) {
+        chip3.textContent = `${solvedCount} / 3 pacientes`;
+        chip3.setAttribute(`data-status`, solvedCount === 3 ? `ok` : solvedCount > 0 ? `warn` : `info`);
+      }
+    }
+
+    function updateCompletionSummary() {
+      const done1 = appState.case1Answer === `b`;
+      const done2 = appState.case2AAnswer === `b` && appState.case2BAnswer === `b`;
+      const done3 =
+        appState.case3Answers.p1 === `0` &&
+        appState.case3Answers.p2 === `2` &&
+        appState.case3Answers.p3 === `3`;
+
+      const totalDone = (done1 ? 1 : 0) + (done2 ? 1 : 0) + (done3 ? 1 : 0);
+
+      const globalChip = document.getElementById(`global-progress-chip`);
+      if (globalChip) {
+        globalChip.textContent = `Progreso: ${totalDone} / 3 casos`;
+        globalChip.setAttribute(`data-status`, totalDone === 3 ? `ok` : `info`);
+      }
+
+      const updateNav = (num, isDone) => {
+        const pill = document.getElementById(`nav-case-${num}`);
+        const badge = document.getElementById(`nav-badge-${num}`);
+        if (pill) pill.setAttribute(`data-done`, isDone ? `true` : `false`);
+        if (badge) {
+          badge.textContent = isDone ? `Completado` : `Pendiente`;
+          badge.setAttribute(`data-status`, isDone ? `ok` : `info`);
+        }
+      };
+      updateNav(1, done1);
+      updateNav(2, done2);
+      updateNav(3, done3);
+
+      const summaryCard = document.getElementById(`summary-section`);
+      const compBadge = document.getElementById(`completion-badge`);
+      const compBanner = document.getElementById(`completion-banner`);
+      const compTitle = document.getElementById(`completion-banner-title`);
+      const compText = document.getElementById(`completion-banner-text`);
+
+      if (summaryCard && compBadge && compBanner && compTitle && compText) {
+        if (totalDone === 3) {
+          summaryCard.setAttribute(`data-completed`, `true`);
+          compBadge.textContent = `Actividad completada con éxito`;
+          compBadge.setAttribute(`data-status`, `ok`);
+          compBanner.setAttribute(`data-status`, `ok`);
+          compTitle.textContent = `Has completado con éxito la actividad práctica (3 / 3 casos resueltos)`;
+          compText.textContent = `Dominas los criterios de cribado neurológico (monofilamento 10 g / Ipswich), la interpretación hemodinámica del ITB (incluyendo arterias no compresibles > 1,40) y la estratificación preventiva IWGDF. Repasa abajo los 3 puntos clave del taller.`;
+        } else {
+          summaryCard.setAttribute(`data-completed`, `false`);
+          compBadge.textContent = `Completa los 3 casos para finalizar`;
+          compBadge.setAttribute(`data-status`, `info`);
+          compBanner.setAttribute(`data-status`, `info`);
+          compTitle.textContent = `Progreso actual: ${totalDone} de 3 casos clínicos completados`;
+          compText.textContent = `Resuelve las decisiones clínicas de los casos 1, 2 y 3 para registrar la finalización exitosa de la actividad.`;
+        }
+      }
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Pulsa de nuevo para reiniciar`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:15px;height:15px;"></i> Reiniciar simulación`;
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      appState = cloneDefaultState();
+      const noteEl = document.getElementById(`neuro-callosity-note`);
+      if (noteEl) noteEl.style.display = `none`;
+      syncItbInputsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function renderAll() {
+      renderCase1();
+      renderCase2();
+      renderCase3();
+      updateCompletionSummary();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(cloneDefaultState(), saved);
+          }
+        } catch (err) {
+          /* Start with default state if load fails */
+        }
+      }
+      syncItbInputsFromState();
+      renderAll();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
