@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Simulador Clínico: Infección de Pie Diabético Moderada en Atención Primaria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-hover: #0b6470;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Shared semantic tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus ring */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .lede {
+      font-family: var(--font-body);
+      font-size: 1.05em;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    h2, .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    h3, .card-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Header & Toolbar */
+    .clinical-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      line-height: 1.2;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+
+    .btn-ghost {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-danger-arm {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Status cards (Vitals Treatment 1) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="warn"] { border-left-color: var(--data-3); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.25rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .kpi-caption[data-tone="ok"] { color: var(--secondary); font-weight: 700; }
+    .kpi-caption[data-tone="alert"] { color: var(--error); font-weight: 700; }
+
+    /* Chips (Vitals Treatment 4) */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      color: var(--secondary);
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background: color-mix(in srgb, var(--data-3) 14%, var(--background));
+      color: var(--on-surface);
+    }
+    .chip[data-status="neutral"] {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Phase Stepper Rail */
+    .phase-rail {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .phase-tab {
+      font-family: var(--font-label);
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 3px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .phase-tab:hover {
+      background: var(--surface-container-low);
+    }
+    .phase-tab[aria-selected="true"] {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+    }
+    .phase-tab-num {
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-primary-container);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .phase-tab-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .phase-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--data-context);
+      flex-shrink: 0;
+    }
+    .phase-dot[data-done="true"] {
+      background: var(--tertiary);
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .panel-soft {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .callout[data-tone="ok"] {
+      background: color-mix(in srgb, var(--tertiary) 12%, var(--background));
+      border-left-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+    .callout[data-tone="alert"] {
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+      border-left-color: var(--error);
+      color: var(--on-surface);
+    }
+    .callout[data-tone="warn"] {
+      background: color-mix(in srgb, var(--data-3) 10%, var(--background));
+      border-left-color: var(--data-3);
+      color: var(--on-surface);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: inherit;
+    }
+
+    /* Container-query adaptive inner cards */
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    .two-col-cards {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    @container (max-width: 540px) {
+      .two-col-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Decision option cards */
+    .decision-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .decision-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .decision-legend {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+      padding: 0;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-left: var(--status-bar-width) solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .option-btn[data-state="selected-correct"] {
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--background));
+      border-color: var(--tertiary);
+      border-left-color: var(--tertiary);
+    }
+    .option-btn[data-state="selected-wrong"] {
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+      border-color: var(--error);
+      border-left-color: var(--error);
+    }
+    .option-letter {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      flex-shrink: 0;
+    }
+    .option-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Interactive checklist / PEDIS builder */
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-label-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      display: block;
+      color: var(--on-surface);
+    }
+    .check-label-sub {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Timeline & Visual Heel Inspector */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .date-pill {
+      font-family: var(--font-label);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .date-pill:hover {
+      background: var(--surface-container-low);
+    }
+    .date-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .date-pill[aria-pressed="true"] .date-pill-sub {
+      color: var(--on-primary);
+      opacity: 0.9;
+    }
+    .date-pill-title {
+      font-weight: 700;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .date-pill-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables (Vitals style) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    .row-interactive {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .row-interactive:hover {
+      background: var(--surface-container-low);
+    }
+    .row-interactive[data-selected="true"] {
+      background: var(--surface-container);
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG containers */
+    .viz-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .viz-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-wrap {
+      min-height: 220px;
+      width: 100%;
+    }
+    .range-band {
+      fill: var(--tertiary);
+      fill-opacity: 0.12;
+      stroke: none;
+    }
+
+    /* Segmented button pills for local care & offloading */
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-tab {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .pill-tab:hover {
+      background: var(--surface-container-low);
+    }
+    .pill-tab[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Sidebar list */
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .summary-item:last-child {
+      border-bottom: 0;
+    }
+    .summary-key {
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .summary-val {
+      font-weight: 700;
+      text-align: right;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Phase footer navigation */
+    .phase-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Toast / inline status message */
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-primary-container);
+      min-height: 1.25rem;
+    }
+
+    /* Visibility control for phases */
+    .phase-view[hidden] {
+      display: none;
+    }
+    .phase-view {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: fadeUp var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Details progressive disclosure */
+    details.clinical-notes {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+    }
+    details.clinical-notes summary {
+      font-family: var(--font-label);
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--on-primary-container);
+    }
+    details.clinical-notes[open] summary {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .phase-rail {
+        grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .phase-rail {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="page-grid">
+
+      <header class="clinical-header">
+        <div>
+          <p class="kicker">Atención Primaria · Simulador de Caso Clínico</p>
+          <h1 class="title">Infección de pie diabético moderada en el talón</h1>
+          <p class="lede">Varón de 48 años procedente de Senegal que consulta tras un viaje por dolor y lesión en el talón. Recorre las 5 fases clínicas: descarta osteomielitis, clasifica la infección (PEDIS), planifica las curas locales, interpreta el antibiograma y realiza la desescalada antibiótica.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary" id="btn-export-summary" onclick="exportClinicalSummary()">Exportar resumen clínico</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-sim" data-armed="false" onclick="handleResetSimulation(this)">Reiniciar caso</button>
+        </div>
+      </header>
+
+      <div id="global-status-msg" class="inline-feedback" aria-live="polite"></div>
+
+      <!-- KPI / Clinical State Strip -->
+      <section class="kpi-grid" aria-label="Estado clínico actual">
+        <div class="status-card" data-status="info">
+          <span class="kpi-label">Paciente y motivo</span>
+          <span class="kpi-value">Varón, 48 años · Talón</span>
+          <span class="kpi-caption">Procedente de Senegal · Lesión post-viaje</span>
+        </div>
+
+        <div class="status-card" id="kpi-severity-card" data-status="warn">
+          <span class="kpi-label">Clasificación PEDIS / IDSA</span>
+          <span class="kpi-value" id="kpi-severity-value">Pendiente de explorar</span>
+          <span class="kpi-caption" id="kpi-severity-caption">Evalúa signos locales en Fase 2</span>
+        </div>
+
+        <div class="status-card" id="kpi-therapy-card" data-status="info">
+          <span class="kpi-label">Pauta antibiótica activa</span>
+          <span class="kpi-value" id="kpi-therapy-value">Sin pauta iniciada</span>
+          <span class="kpi-caption" id="kpi-therapy-caption">Pendiente de decisión empírica</span>
+        </div>
+
+        <div class="status-card" id="kpi-progress-card" data-status="ok">
+          <span class="kpi-label">Progreso del simulador</span>
+          <span class="kpi-value" id="kpi-progress-value">0 / 5 decisiones</span>
+          <span class="kpi-caption" id="kpi-progress-caption" data-tone="ok">Fase 1 de 5 activa</span>
+        </div>
+      </section>
+
+      <!-- 5-Phase Navigation Rail -->
+      <nav class="phase-rail" aria-label="Fases del caso clínico">
+        <button type="button" class="phase-tab" id="tab-phase-1" aria-selected="true" onclick="goToPhase(1)">
+          <span class="phase-tab-num">Fase 1 <span class="phase-dot" id="dot-phase-1" data-done="false"></span></span>
+          <span class="phase-tab-title">Evaluación inicial</span>
+        </button>
+        <button type="button" class="phase-tab" id="tab-phase-2" aria-selected="false" onclick="goToPhase(2)">
+          <span class="phase-tab-num">Fase 2 <span class="phase-dot" id="dot-phase-2" data-done="false"></span></span>
+          <span class="phase-tab-title">Exploración y curas</span>
+        </button>
+        <button type="button" class="phase-tab" id="tab-phase-3" aria-selected="false" onclick="goToPhase(3)">
+          <span class="phase-tab-num">Fase 3 <span class="phase-dot" id="dot-phase-3" data-done="false"></span></span>
+          <span class="phase-tab-title">Empírico y descarga</span>
+        </button>
+        <button type="button" class="phase-tab" id="tab-phase-4" aria-selected="false" onclick="goToPhase(4)">
+          <span class="phase-tab-num">Fase 4 <span class="phase-dot" id="dot-phase-4" data-done="false"></span></span>
+          <span class="phase-tab-title">Cultivo e intolerancia</span>
+        </button>
+        <button type="button" class="phase-tab" id="tab-phase-5" aria-selected="false" onclick="goToPhase(5)">
+          <span class="phase-tab-num">Fase 5 <span class="phase-dot" id="dot-phase-5" data-done="false"></span></span>
+          <span class="phase-tab-title">Desescalada oral</span>
+        </button>
+      </nav>
+
+      <!-- Main Workspace + Persistent Sidebar -->
+      <div class="workspace-grid">
+        <main class="panel" id="main-workspace">
+
+          <!-- ==================== FASE 1 ==================== -->
+          <section class="phase-view" id="phase-view-1" aria-labelledby="heading-phase-1">
+            <div>
+              <span class="chip" data-status="info">Fase 1 · Evaluación inicial en Atención Primaria</span>
+              <h2 class="section-title" id="heading-phase-1" style="margin-top: var(--space-sm);">Descarte de sepsis sistémica y osteomielitis aguda</h2>
+              <p class="lede">El paciente consulta en Atención Primaria por dolor intenso en el talón y aparición de lesión cutánea tras un trayecto prolongado desde Senegal. Se encuentra afebril, consciente y estable. Antes de indicar derivación hospitalaria o pauta antibiótica, revisa las pruebas iniciales solicitadas.</p>
+            </div>
+
+            <div class="card-wrapper">
+              <div class="two-col-cards">
+                <!-- Analítica sanguínea -->
+                <div class="viz-box">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                    <h3>Analítica sanguínea</h3>
+                    <span class="chip" data-status="ok">Sin SIRS</span>
+                  </div>
+                  <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Perfil hematológico, marcadores inflamatorios y función renal dentro de márgenes compatibles con manejo ambulatorio.</p>
+                  <svg class="viz-svg" viewBox="0 0 320 130" aria-hidden="true">
+                    <text x="8" y="18" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface-variant)">Rango de estabilidad sistémica (banda objetivo)</text>
+                    <line x1="12" y1="32" x2="308" y2="32" stroke="var(--outline-variant)" stroke-width="1"/>
+                    <rect x="70" y="36" width="160" height="72" class="range-band"/>
+                    <text x="150" y="49" text-anchor="middle" font-family="Figtree, sans-serif" font-size="10" font-weight="600" fill="var(--secondary)">Sin afectación sistémica</text>
+                    <!-- Row 1: Fiebre / SIRS -->
+                    <text x="12" y="68" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">SIRS / Fiebre</text>
+                    <rect x="115" y="58" width="90" height="12" rx="3" fill="var(--tertiary)" fill-opacity="0.25"/>
+                    <circle cx="135" cy="64" r="5" fill="var(--tertiary)"/>
+                    <text x="238" y="68" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--secondary)">Ausente</text>
+                    <!-- Row 2: Leucocitosis -->
+                    <text x="12" y="88" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Toxicidad sist.</text>
+                    <rect x="115" y="78" width="90" height="12" rx="3" fill="var(--tertiary)" fill-opacity="0.25"/>
+                    <circle cx="145" cy="84" r="5" fill="var(--tertiary)"/>
+                    <text x="238" y="88" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--secondary)">Negativa</text>
+                    <!-- Row 3: Vía oral -->
+                    <text x="12" y="108" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--on-surface)">Tolerancia VO</text>
+                    <rect x="115" y="98" width="90" height="12" rx="3" fill="var(--primary)" fill-opacity="0.25"/>
+                    <circle cx="170" cy="104" r="5" fill="var(--primary)"/>
+                    <text x="238" y="108" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--on-primary-container)">Apta</text>
+                  </svg>
+                </div>
+
+                <!-- Radiografía del pie -->
+                <div class="viz-box">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                    <h3>Radiografía simple de pie</h3>
+                    <span class="chip" data-status="ok">Sin osteomielitis</span>
+                  </div>
+                  <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Proyección lateral y dorsoplantar sobre calcáneo. Selecciona el plano para revisar signos radiológicos clave:</p>
+                  <div class="pill-tabs" role="group" aria-label="Inspección radiológica del calcáneo">
+                    <button type="button" class="pill-tab" id="rx-btn-cortical" aria-pressed="true" onclick="setRxFocus('cortical')">Cortical calcánea</button>
+                    <button type="button" class="pill-tab" id="rx-btn-tejidos" aria-pressed="false" onclick="setRxFocus('tejidos')">Partes blandas</button>
+                  </div>
+                  <svg class="viz-svg" viewBox="0 0 320 115" aria-hidden="true">
+                    <rect x="4" y="4" width="312" height="107" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+                    <!-- Stylized lateral calcaneus and foot outline -->
+                    <path d="M55,60 Q45,86 76,94 L195,94 Q245,94 268,84 Q248,70 198,64 L132,42 Q96,24 68,36 Z" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                    <!-- Calcaneus bone outline -->
+                    <path d="M62,56 Q56,79 80,84 L118,80 L124,52 Q92,38 68,48 Z" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+                    <!-- Focus indicator -->
+                    <circle id="rx-focus-ring" cx="85" cy="68" r="22" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <text id="rx-svg-label" x="145" y="34" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--secondary)">Cortical íntegra · Sin osteólisis</text>
+                    <text id="rx-svg-sub" x="145" y="50" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" fill="var(--on-surface-variant)">Sin reacción perióstica ni secuestro óseo</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decisión Clínica 1 -->
+            <div class="panel-soft">
+              <fieldset class="decision-fieldset">
+                <legend class="decision-legend">Decisión clínica 1: ¿Cuál es la orientación inicial más adecuada tras la analítica y radiografía?</legend>
+                <button type="button" class="option-btn" data-phase="1" data-opt="A" onclick="answerDecision(1, 'A')">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">
+                    <strong>Derivación inmediata a urgencias hospitalarias</strong>
+                    <span>Solicitar ingreso por sospecha de sepsis y osteomielitis aguda en el calcáneo.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="1" data-opt="B" onclick="answerDecision(1, 'B')">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">
+                    <strong>Abordaje ambulatorio estructurado en Atención Primaria</strong>
+                    <span>Al no existir afectación sistémica ni signos de osteomielitis en la radiografía, proceder a explorar en detalle la herida, clasificar gravedad y planificar curas + antibioterapia.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="1" data-opt="C" onclick="answerDecision(1, 'C')">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">
+                    <strong>Conducta expectante solo con analgesia oral</strong>
+                    <span>Evitar explorar la lesión del talón ni iniciar medidas locales hasta nueva visita en 15 días.</span>
+                  </span>
+                </button>
+              </fieldset>
+              <div id="feedback-phase-1"></div>
+            </div>
+
+            <div class="phase-footer">
+              <span class="inline-feedback" id="nav-hint-1">Completa la decisión de Fase 1 para registrar tu criterio clínico.</span>
+              <button type="button" class="btn btn-primary" onclick="goToPhase(2)">Continuar a Fase 2: Exploración y curas</button>
+            </div>
+          </section>
+
+          <!-- ==================== FASE 2 ==================== -->
+          <section class="phase-view" id="phase-view-2" hidden aria-labelledby="heading-phase-2">
+            <div>
+              <span class="chip" data-status="warn">Fase 2 · Exploración física, clasificación PEDIS y curas locales</span>
+              <h2 class="section-title" id="heading-phase-2" style="margin-top: var(--space-sm);">Clasificación de gravedad y análisis evolutivo del talón</h2>
+              <p class="lede">Al retirar el calzado y explorar el talón se objetiva secreción purulenta, 2 orificios/trayectos fistulosos, eritema perilesional mayor de 2 cm, calor y dolor local. Marca los hallazgos en la calculadora PEDIS y revisa la evolución documentada en los 16 registros fotográficos clínicos (25 abr – 19 jun 2023).</p>
+            </div>
+
+            <!-- Calculadora interactiva PEDIS -->
+            <div class="panel-soft">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <h3>Calculadora interactiva de gravedad (PEDIS / IDSA)</h3>
+                <span class="chip" id="pedis-live-badge" data-status="warn">PEDIS Grado 3 · Infección Moderada</span>
+              </div>
+              <div class="check-list">
+                <label class="check-item">
+                  <input type="checkbox" id="chk-pus" checked onchange="recalculatePedis()">
+                  <span>
+                    <span class="check-label-title">Secreción purulenta (pus)</span>
+                    <span class="check-label-sub">Signo cardinal de infección activa</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-fistula" checked onchange="recalculatePedis()">
+                  <span>
+                    <span class="check-label-title">2 orificios / trayectos fistulosos</span>
+                    <span class="check-label-sub">Afectación de tejido celular subcutáneo</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-eritema" checked onchange="recalculatePedis()">
+                  <span>
+                    <span class="check-label-title">Eritema &gt; 2 cm alrededor</span>
+                    <span class="check-label-sub">Supera el umbral de infección leve (&le; 2 cm)</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-calor" checked onchange="recalculatePedis()">
+                  <span>
+                    <span class="check-label-title">Calor y dolor local</span>
+                    <span class="check-label-sub">Inflamación aguda localizada en el talón</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-sirs" onchange="recalculatePedis()">
+                  <span>
+                    <span class="check-label-title">Toxicidad sistémica (SIRS)</span>
+                    <span class="check-label-sub">Fiebre, taquicardia o inestabilidad (ausente en este caso)</span>
+                  </span>
+                </label>
+              </div>
+              <div class="callout" id="pedis-result-box" data-tone="warn">
+                <span class="callout-title" id="pedis-result-title">Resultado: Infección Moderada (PEDIS Grado 3)</span>
+                <p id="pedis-result-desc">La presencia de eritema &gt; 2 cm y trayectos fistulosos con pus, en ausencia de criterios de respuesta inflamatoria sistémica (SIRS), define una infección moderada tributaria de antibioterapia sistémica, desbridamiento y descarga estricta.</p>
+              </div>
+            </div>
+
+            <!-- Visor evolutivo de las 16 fotos clínicas (esquema anatómico + curas locales) -->
+            <div class="viz-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <h3>Análisis visual de la lesión del talón y protocolo de curas (16 registros clínicos)</h3>
+                <span class="chip" id="timeline-photo-count" data-status="info">25 abr 2023 · 3 registros</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Selecciona cada hito de la serie fotográfica clínica (25/04/2023 a 19/06/2023) para inspeccionar el estado esquemático de ampollas, trayectos fistulosos, eritema y las medidas de cura local.</p>
+
+              <div class="timeline-strip" role="group" aria-label="Hitos fotográficos de evolución del talón">
+                <button type="button" class="date-pill" data-stage="0" aria-pressed="true" onclick="selectWoundStage(0)">
+                  <span class="date-pill-title">25 abr</span>
+                  <span class="date-pill-sub">3 fotos · Día 0</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="1" aria-pressed="false" onclick="selectWoundStage(1)">
+                  <span class="date-pill-title">03 may</span>
+                  <span class="date-pill-sub">4 fotos · Día 8</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="2" aria-pressed="false" onclick="selectWoundStage(2)">
+                  <span class="date-pill-title">08 may</span>
+                  <span class="date-pill-sub">3 fotos · Día 13</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="3" aria-pressed="false" onclick="selectWoundStage(3)">
+                  <span class="date-pill-title">15 may</span>
+                  <span class="date-pill-sub">1 foto · Día 20</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="4" aria-pressed="false" onclick="selectWoundStage(4)">
+                  <span class="date-pill-title">29 may</span>
+                  <span class="date-pill-sub">2 fotos · Día 34</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="5" aria-pressed="false" onclick="selectWoundStage(5)">
+                  <span class="date-pill-title">15 jun</span>
+                  <span class="date-pill-sub">2 fotos · Día 51</span>
+                </button>
+                <button type="button" class="date-pill" data-stage="6" aria-pressed="false" onclick="selectWoundStage(6)">
+                  <span class="date-pill-title">19 jun</span>
+                  <span class="date-pill-sub">1 foto · Día 55</span>
+                </button>
+              </div>
+
+              <div class="card-wrapper">
+                <div class="two-col-cards" style="align-items: center;">
+                  <!-- Esquema anatómico dinámico del talón -->
+                  <div>
+                    <svg class="viz-svg" viewBox="0 0 320 220" aria-hidden="true">
+                      <rect x="4" y="4" width="312" height="212" rx="10" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+                      <text x="16" y="26" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface-variant)">ESQUEMA CLÍNICO DEL TALÓN (VISTA POSTERO-PLANTAR)</text>
+                      <!-- Contorno del talón -->
+                      <path d="M95,195 C80,150 86,88 112,56 C134,34 186,34 208,56 C234,88 240,150 225,195 Z" fill="var(--background)" stroke="var(--outline)" stroke-width="2"/>
+                      <!-- Halo de eritema -->
+                      <ellipse id="svg-erythema" cx="160" cy="118" rx="66" ry="56" fill="var(--error)" fill-opacity="0.22" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                      <!-- Zona de ampolla / tejido desvitalizado -->
+                      <ellipse id="svg-blister" cx="160" cy="118" rx="40" ry="30" fill="var(--data-3)" fill-opacity="0.24" stroke="var(--data-3)" stroke-width="1.5"/>
+                      <!-- Lecho de granulación / epitelización -->
+                      <ellipse id="svg-granulation" cx="160" cy="118" rx="18" ry="14" fill="var(--tertiary)" fill-opacity="0.12" stroke="var(--tertiary)" stroke-width="1.5"/>
+                      <!-- 2 orificios fistulosos -->
+                      <circle id="svg-fistula-1" cx="144" cy="114" r="6" fill="var(--error)"/>
+                      <circle id="svg-fistula-2" cx="176" cy="124" r="6" fill="var(--error)"/>
+                      <!-- Etiqueta de escala > 2 cm -->
+                      <line id="svg-scale-line" x1="94" y1="184" x2="226" y2="184" stroke="var(--on-surface)" stroke-width="1.5"/>
+                      <text id="svg-scale-label" x="160" y="200" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--error)">Eritema &gt; 2 cm · Pus y 2 fístulas</text>
+                    </svg>
+                  </div>
+
+                  <!-- Hallazgos y cura local del hito seleccionado -->
+                  <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                    <h4 id="stage-heading" style="margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 1.125rem;">Día 0 (25/04/2023) — Presentación aguda</h4>
+                    <p id="stage-summary" style="font-size: 0.9375rem;">Ampollas en el talón con eritema perilesional &gt; 2 cm, calor local, dolor y drenaje purulento a través de 2 orificios fistulosos.</p>
+                    <ul id="stage-care-list" style="margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: var(--space-xs); font-size: 0.9375rem;">
+                      <li><strong>Ampollas:</strong> valoración y drenaje controlado evitando traumatizar el lecho viable.</li>
+                      <li><strong>Desbridamiento y lavado:</strong> limpieza con suero fisiológico y desinfección local no citotóxica; toma de muestra profunda tras desbridar.</li>
+                      <li><strong>Apósito antimicrobiano:</strong> cobertura con plata / PHMB adaptada al drenaje de los trayectos.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submódulo interactivo: 4 Pilares de Curas Locales -->
+              <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm);">
+                <span class="kpi-label">Recomendaciones interactivas de curas locales en Atención Primaria</span>
+                <div class="pill-tabs" role="group" aria-label="Pilares de cura local">
+                  <button type="button" class="pill-tab" data-care="ampollas" aria-pressed="true" onclick="selectCarePillar('ampollas')">1. Ampollas</button>
+                  <button type="button" class="pill-tab" data-care="desbridamiento" aria-pressed="false" onclick="selectCarePillar('desbridamiento')">2. Desbridamiento</button>
+                  <button type="button" class="pill-tab" data-care="desinfectante" aria-pressed="false" onclick="selectCarePillar('desinfectante')">3. Desinfectante</button>
+                  <button type="button" class="pill-tab" data-care="apositos" aria-pressed="false" onclick="selectCarePillar('apositos')">4. Apósitos antimicrobianos</button>
+                </div>
+                <div class="callout" id="care-pillar-box" data-tone="info">
+                  <span class="callout-title" id="care-pillar-title">Manejo de ampollas por fricción/presión</span>
+                  <p id="care-pillar-body">En el talón tras un viaje prolongado, las flictenas tensas o con contenido turbio deben puncionarse de forma estéril o retirar el techo necrótico si ya está roto para evaluar la profundidad real del lecho y evitar acúmulo de exudado purulento bajo la epidermis despegada.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decisión Clínica 2 -->
+            <div class="panel-soft">
+              <fieldset class="decision-fieldset">
+                <legend class="decision-legend">Decisión clínica 2: ¿Cómo clasificas la infección y cómo debes tomar el cultivo en este momento?</legend>
+                <button type="button" class="option-btn" data-phase="2" data-opt="A" onclick="answerDecision(2, 'A')">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">
+                    <strong>Infección Leve (PEDIS 2) + frotis superficial directo del pus</strong>
+                    <span>Tomar torunda directa sobre la superficie húmeda antes de limpiar la lesión.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="2" data-opt="B" onclick="answerDecision(2, 'B')">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">
+                    <strong>Infección Moderada (PEDIS 3) + limpieza, desbridamiento y muestra profunda</strong>
+                    <span>Al presentar eritema &gt; 2 cm, pus y 2 trayectos fistulosos sin SIRS es PEDIS 3. Se debe limpiar, desbridar tejido superficial y tomar muestra profunda (curetaje/aspirado) para cultivo fiable.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="2" data-opt="C" onclick="answerDecision(2, 'C')">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">
+                    <strong>Infección Grave (PEDIS 4) sin necesidad de cultivo</strong>
+                    <span>Iniciar tratamiento sin recoger muestras microbiológicas para evitar retrasos.</span>
+                  </span>
+                </button>
+              </fieldset>
+              <div id="feedback-phase-2"></div>
+            </div>
+
+            <div class="phase-footer">
+              <button type="button" class="btn btn-ghost" onclick="goToPhase(1)">Volver a Fase 1</button>
+              <button type="button" class="btn btn-primary" onclick="goToPhase(3)">Continuar a Fase 3: Empírico y descarga</button>
+            </div>
+          </section>
+
+          <!-- ==================== FASE 3 ==================== -->
+          <section class="phase-view" id="phase-view-3" hidden aria-labelledby="heading-phase-3">
+            <div>
+              <span class="chip" data-status="info">Fase 3 · Antibioterapia empírica inicial y descarga mecánica</span>
+              <h2 class="section-title" id="heading-phase-3" style="margin-top: var(--space-sm);">Cobertura empírica oral y descarga estricta del talón</h2>
+              <p class="lede">Confirmada una infección moderada (PEDIS Grado 3) sin signos sistémicos ni osteomielitis y tras enviar la muestra a microbiología, debes pautar antibioterapia empírica ambulatoria eficaz frente a patógenos habituales del pie diabético y asegurar la descarga mecánica absoluta del talón.</p>
+            </div>
+
+            <!-- Decisión Clínica 3 -->
+            <div class="panel-soft">
+              <fieldset class="decision-fieldset">
+                <legend class="decision-legend">Decisión clínica 3: Selecciona la pauta antibiótica empírica inicial más adecuada para este caso</legend>
+                <button type="button" class="option-btn" data-phase="3" data-opt="A" onclick="answerDecision(3, 'A')">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">
+                    <strong>Ciprofloxacino + Clindamicina por vía oral + descarga mecánica estricta</strong>
+                    <span>Combinación oral con amplia cobertura frente a cocos grampositivos (incluido estafilococo), anaerobios y bacilos gramnegativos mientras se esperan resultados del cultivo.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="3" data-opt="B" onclick="answerDecision(3, 'B')">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">
+                    <strong>Amoxicilina simple en monoterapia + deambulación habitual</strong>
+                    <span>Sin cobertura frente a estafilococos productores de beta-lactamasas ni gramnegativos, y sin descarga de la zona de apoyo.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="3" data-opt="C" onclick="answerDecision(3, 'C')">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">
+                    <strong>Tratamiento exclusivo con antiséptico tópico sin antibiótico sistémico</strong>
+                    <span>Diferir la antibioterapia oral hasta recibir el antibiograma en 5–7 días.</span>
+                  </span>
+                </button>
+              </fieldset>
+              <div id="feedback-phase-3"></div>
+            </div>
+
+            <!-- Simulador de Descarga Mecánica del Talón -->
+            <div class="viz-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <h3>Simulador de descarga mecánica del talón</h3>
+                <span class="chip" id="offload-badge" data-status="ok">Presión en talón: Descargado (0% apoyo)</span>
+              </div>
+              <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">Compara el efecto de distintas estrategias mecánicas sobre la perfusión tisular y el cierre de los trayectos fistulosos del talón:</p>
+              <div class="pill-tabs" role="group" aria-label="Estrategias de descarga del talón">
+                <button type="button" class="pill-tab" data-offload="estricta" aria-pressed="true" onclick="selectOffloading('estricta')">Descarga estricta del talón</button>
+                <button type="button" class="pill-tab" data-offload="plantilla" aria-pressed="false" onclick="selectOffloading('plantilla')">Plantilla blanda estándar</button>
+                <button type="button" class="pill-tab" data-offload="calzado" aria-pressed="false" onclick="selectOffloading('calzado')">Calzado cerrado habitual</button>
+              </div>
+              <div class="card-wrapper">
+                <div class="two-col-cards" style="align-items: center;">
+                  <svg class="viz-svg" viewBox="0 0 320 150" aria-hidden="true">
+                    <rect x="4" y="4" width="312" height="142" rx="8" fill="var(--surface-container-low)" stroke="var(--outline-variant)"/>
+                    <!-- Ground line -->
+                    <line x1="20" y1="122" x2="300" y2="122" stroke="var(--outline)" stroke-width="2"/>
+                    <!-- Foot lateral silhouette -->
+                    <path d="M55,74 C45,98 62,110 92,108 L225,108 C252,108 265,98 258,86 L205,74 L135,52 L112,26 L70,26 Z" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+                    <!-- Offloading support / pressure zone -->
+                    <rect id="svg-offload-pad" x="125" y="108" width="115" height="14" rx="3" fill="var(--tertiary)" fill-opacity="0.35" stroke="var(--tertiary)" stroke-width="1.5"/>
+                    <!-- Heel pressure indicator -->
+                    <circle id="svg-heel-pressure" cx="72" cy="105" r="14" fill="var(--tertiary)" fill-opacity="0.22" stroke="var(--tertiary)" stroke-width="2"/>
+                    <text id="svg-offload-text" x="160" y="34" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--secondary)">Talón en descarga libre · Sin cizallamiento</text>
+                    <text id="svg-offload-sub" x="160" y="50" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" fill="var(--on-surface-variant)">Apoyo redistribuido fuera del calcáneo</text>
+                  </svg>
+                  <div class="callout" id="offload-callout" data-tone="ok">
+                    <span class="callout-title" id="offload-title">Descarga estricta: pilar imprescindible</span>
+                    <p id="offload-desc">Sin descarga real del talón, cada paso comprime los trayectos fistulosos, perpetúa la isquemia local y bloquea la cicatrización, incluso con el antibiótico correcto. Indicar reposo relativo inicial y dispositivo de descarga posterior/talonera de suspensión.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="phase-footer">
+              <button type="button" class="btn btn-ghost" onclick="goToPhase(2)">Volver a Fase 2</button>
+              <button type="button" class="btn btn-primary" onclick="goToPhase(4)">Continuar a Fase 4: Cultivo e intolerancia</button>
+            </div>
+          </section>
+
+          <!-- ==================== FASE 4 ==================== -->
+          <section class="phase-view" id="phase-view-4" hidden aria-labelledby="heading-phase-4">
+            <div>
+              <span class="chip" data-status="warn">Fase 4 · Reevaluación clínica y microbiología</span>
+              <h2 class="section-title" id="heading-phase-4" style="margin-top: var(--space-sm);">Intolerancia digestiva a Clindamicina y lectura del antibiograma</h2>
+              <p class="lede">En la visita de seguimiento, el paciente refiere molestias gástricas intensas e intolerancia digestiva tras iniciar la Clindamicina, lo que pone en riesgo la adherencia al tratamiento. Simultáneamente llegan los resultados del cultivo de la herida del talón.</p>
+            </div>
+
+            <div class="callout" data-tone="warn">
+              <span class="callout-title">Situación clínica en reevaluación</span>
+              <p><strong>Síntoma adverso:</strong> epigastralgia y náuseas atribuibles a Clindamicina oral. <strong>Estado de la herida:</strong> reducción inicial de la tensión purulenta tras desbridamiento y descarga, sin progresión sistémica. <strong>Cultivo microbiológico:</strong> disponible para dirigir la terapia.</p>
+            </div>
+
+            <!-- Intérprete Interactivo de Antibiograma -->
+            <div class="viz-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <h3>Intérprete interactivo del cultivo de herida y antibiograma</h3>
+                <span class="chip" data-status="info">Pulsa cada fila para analizar</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Antibiótico evaluado</th>
+                      <th>Sensibilidad</th>
+                      <th>Vía / Tolerabilidad en el paciente</th>
+                      <th>Valoración clínica</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-interactive" data-abx="amoxclav" data-selected="true" onclick="selectAntibiogramRow('amoxclav')">
+                      <td><strong>Amoxicilina / Ácido Clavulánico</strong></td>
+                      <td><span class="chip" data-status="ok">Sensible (S)</span></td>
+                      <td>Oral · Buena tolerabilidad prevista</td>
+                      <td>Opción dirigida de elección para desescalada</td>
+                    </tr>
+                    <tr class="row-interactive" data-abx="cipro" data-selected="false" onclick="selectAntibiogramRow('cipro')">
+                      <td><strong>Ciprofloxacino</strong></td>
+                      <td><span class="chip" data-status="ok">Sensible (S)</span></td>
+                      <td>Oral · Tolerada (pauta empírica previa)</td>
+                      <td>Evitar biterapia innecesaria si monoterapia cubre</td>
+                    </tr>
+                    <tr class="row-interactive" data-abx="clinda" data-selected="false" onclick="selectAntibiogramRow('clinda')">
+                      <td><strong>Clindamicina</strong></td>
+                      <td><span class="chip" data-status="info">Empírica previa</span></td>
+                      <td><span class="chip" data-status="alert">Intolerancia gástrica</span></td>
+                      <td>Suspender por efecto adverso limitante</td>
+                    </tr>
+                    <tr class="row-interactive" data-abx="ampicilina" data-selected="false" onclick="selectAntibiogramRow('ampicilina')">
+                      <td><strong>Penicilina / Amoxicilina simple</strong></td>
+                      <td><span class="chip" data-status="alert">Resistente (R)</span></td>
+                      <td>Oral</td>
+                      <td>Inactiva frente a beta-lactamasas</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="callout" id="abx-detail-box" data-tone="ok">
+                <span class="callout-title" id="abx-detail-title">Amoxicilina / Ácido Clavulánico — Sensible (S)</span>
+                <p id="abx-detail-body">El antibiograma confirma sensibilidad a Amoxicilina/Ácido Clavulánico. Permite cubrir adecuadamente el espectro aislado en una sola pauta oral, retirando la Clindamicina mal tolerada y simplificando la biterapia empírica.</p>
+              </div>
+            </div>
+
+            <!-- Decisión Clínica 4 -->
+            <div class="panel-soft">
+              <fieldset class="decision-fieldset">
+                <legend class="decision-legend">Decisión clínica 4: Ante la intolerancia a Clindamicina y el cultivo sensible a Amoxicilina/Clavulánico, ¿qué conclusión priorizas?</legend>
+                <button type="button" class="option-btn" data-phase="4" data-opt="A" onclick="answerDecision(4, 'A')">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">
+                    <strong>Mantener Ciprofloxacino + Clindamicina añadiendo doble gastroprotección</strong>
+                    <span>Forzar la biterapia empírica completa hasta fin de ciclo aunque exista alternativa dirigida sensible.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="4" data-opt="B" onclick="answerDecision(4, 'B')">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">
+                    <strong>Suspender la Clindamicina y planificar desescalada dirigida según antibiograma</strong>
+                    <span>La intolerancia gástrica compromete la adherencia y el cultivo confirma sensibilidad a Amoxicilina/Ácido Clavulánico, habilitando una pauta dirigida más segura.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="4" data-opt="C" onclick="answerDecision(4, 'C')">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">
+                    <strong>Cambiar a Amoxicilina simple sin ácido clavulánico</strong>
+                    <span>Ignorar el resultado resistente a penicilinas sin inhibidor de beta-lactamasas.</span>
+                  </span>
+                </button>
+              </fieldset>
+              <div id="feedback-phase-4"></div>
+            </div>
+
+            <div class="phase-footer">
+              <button type="button" class="btn btn-ghost" onclick="goToPhase(3)">Volver a Fase 3</button>
+              <button type="button" class="btn btn-primary" onclick="goToPhase(5)">Continuar a Fase 5: Desescalada oral</button>
+            </div>
+          </section>
+
+          <!-- ==================== FASE 5 ==================== -->
+          <section class="phase-view" id="phase-view-5" hidden aria-labelledby="heading-phase-5">
+            <div>
+              <span class="chip" data-status="ok">Fase 5 · Desescalada terapéutica y resolución clínica</span>
+              <h2 class="section-title" id="heading-phase-5" style="margin-top: var(--space-sm);">Ajuste a Amoxicilina/Clavulánico VO y seguimiento hasta el cierre</h2>
+              <p class="lede">Aplicando los principios de optimización antibiótica (PROA) en Atención Primaria, se sustituye la biterapia empírica por Amoxicilina/Ácido Clavulánico por vía oral, manteniendo curas locales y descarga estricta del talón hasta la resolución completa el 19/06/2023.</p>
+            </div>
+
+            <!-- Comparador de Desescalada Terapéutica -->
+            <div class="card-wrapper">
+              <div class="two-col-cards">
+                <div class="status-card" data-status="warn">
+                  <span class="kpi-label">Pauta inicial (Fase 3)</span>
+                  <span class="kpi-value">Ciprofloxacino + Clindamicina</span>
+                  <ul style="margin: var(--space-xs) 0 0 0; padding-left: 1.2rem; font-size: 0.9375rem; color: var(--on-surface-variant);">
+                    <li>Biterapia empírica de amplio espectro</li>
+                    <li>Intolerancia y molestias gástricas por Clindamicina</li>
+                    <li>Mayor presión ecológica y riesgo de disbiosis</li>
+                  </ul>
+                </div>
+                <div class="status-card" data-status="ok">
+                  <span class="kpi-label">Pauta desescalada (Fase 5)</span>
+                  <span class="kpi-value">Amoxicilina / Ácido Clavulánico VO</span>
+                  <ul style="margin: var(--space-xs) 0 0 0; padding-left: 1.2rem; font-size: 0.9375rem; color: var(--on-surface-variant);">
+                    <li>Terapia dirigida confirmada por antibiograma</li>
+                    <li>Resolución de la intolerancia gástrica y buena adherencia</li>
+                    <li>Menor espectro innecesario (retirada de fluoroquinolona + clindamicina)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Decisión Clínica 5 -->
+            <div class="panel-soft">
+              <fieldset class="decision-fieldset">
+                <legend class="decision-legend">Decisión clínica 5: ¿Cuál es el razonamiento correcto que justifica la desescalada a Amoxicilina/Clavulánico VO?</legend>
+                <button type="button" class="option-btn" data-phase="5" data-opt="A" onclick="answerDecision(5, 'A')">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">
+                    <strong>Optimiza la terapia dirigida según cultivo, resuelve la intolerancia gástrica y reduce exposición innecesaria a biterapia</strong>
+                    <span>Permite suspender Clindamicina y Ciprofloxacino manteniendo eficacia microbiológica documentada, junto a curas seriadas y descarga del talón.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="5" data-opt="B" onclick="answerDecision(5, 'B')">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">
+                    <strong>Se realiza únicamente por comodidad horaria, aunque no exista sensibilidad confirmada en cultivo</strong>
+                    <span>Desescalar sin respaldo microbiológico.</span>
+                  </span>
+                </button>
+                <button type="button" class="option-btn" data-phase="5" data-opt="C" onclick="answerDecision(5, 'C')">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">
+                    <strong>Tras pasar a Amoxicilina/Clavulánico ya pueden suspenderse las curas locales y la descarga</strong>
+                    <span>El antibiótico dirigido sustituye la descarga mecánica y el cuidado local del talón.</span>
+                  </span>
+                </button>
+              </fieldset>
+              <div id="feedback-phase-5"></div>
+            </div>
+
+            <!-- Gráfico evolutivo de recuperación (Vitals style) -->
+            <div class="viz-box">
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+                <h3>Evolución clínica integrada en las 8 semanas de seguimiento (25 abr – 19 jun 2023)</h3>
+                <span class="chip" data-status="ok">Resolución clínica · 19 jun</span>
+              </div>
+              <div class="chart-wrap">
+                <svg class="viz-svg" viewBox="0 0 600 220" aria-hidden="true">
+                  <!-- Target resolution band -->
+                  <rect x="52" y="148" width="520" height="36" class="range-band"/>
+                  <text x="564" y="170" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--secondary)">Zona objetivo: control inflamatorio y cierre</text>
+
+                  <!-- Horizontal gridlines only -->
+                  <line x1="52" y1="40" x2="572" y2="40" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="52" y1="76" x2="572" y2="76" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="52" y1="112" x2="572" y2="112" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="52" y1="148" x2="572" y2="148" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="52" y1="184" x2="572" y2="184" stroke="var(--outline)" stroke-width="1"/>
+
+                  <!-- Y-axis labels -->
+                  <text x="44" y="44" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">Alto</text>
+                  <text x="44" y="116" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">Mod.</text>
+                  <text x="44" y="186" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">Nulo</text>
+
+                  <!-- Series 1: Eritema y exudado (Teal --data-1) -->
+                  <polyline fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                    points="64,44 148,74 232,98 316,122 400,146 484,168 560,178"/>
+                  <circle cx="64" cy="44" r="4" fill="var(--data-1)"/>
+                  <circle cx="148" cy="74" r="4" fill="var(--data-1)"/>
+                  <circle cx="232" cy="98" r="4" fill="var(--data-1)"/>
+                  <circle cx="316" cy="122" r="4" fill="var(--data-1)"/>
+                  <circle cx="400" cy="146" r="4" fill="var(--data-1)"/>
+                  <circle cx="484" cy="168" r="4" fill="var(--data-1)"/>
+                  <circle cx="560" cy="178" r="5" fill="var(--data-1)"/>
+                  <text x="72" y="34" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--on-primary-container)">Eritema / exudado purulento</text>
+
+                  <!-- Series 2: Epitelización del lecho (Green --data-2) -->
+                  <polyline fill="none" stroke="var(--data-2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                    points="64,178 148,158 232,134 316,108 400,82 484,56 560,44"/>
+                  <circle cx="560" cy="44" r="5" fill="var(--data-2)"/>
+                  <text x="552" y="34" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--secondary)">Cierre / epitelización del talón</text>
+
+                  <!-- Milestone marker: Desescalada -->
+                  <line x1="232" y1="36" x2="232" y2="184" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <text x="238" y="60" font-family="Figtree, sans-serif" font-size="10" font-weight="700" fill="var(--on-surface)">Desescalada a Amox/Clav</text>
+
+                  <!-- X-axis dates -->
+                  <text x="64" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">25 abr</text>
+                  <text x="148" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">03 may</text>
+                  <text x="232" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">08 may</text>
+                  <text x="316" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">15 may</text>
+                  <text x="400" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">29 may</text>
+                  <text x="484" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">15 jun</text>
+                  <text x="560" y="204" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">19 jun</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="phase-footer">
+              <button type="button" class="btn btn-ghost" onclick="goToPhase(4)">Volver a Fase 4</button>
+              <button type="button" class="btn btn-secondary" onclick="exportClinicalSummary()">Descargar informe final (.txt)</button>
+            </div>
+          </section>
+
+        </main>
+
+        <!-- Persistent Clinical Record Sidebar -->
+        <aside class="panel" aria-label="Historia clínica resumida">
+          <div>
+            <span class="kpi-label">Historia clínica viva</span>
+            <h3 class="card-title" style="margin-top: var(--space-xs);">Resumen del episodio</h3>
+          </div>
+
+          <ul class="summary-list">
+            <li class="summary-item">
+              <span class="summary-key">Paciente</span>
+              <span class="summary-val">Varón, 48 años</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Contexto</span>
+              <span class="summary-val">Senegal · Post-viaje</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Localización</span>
+              <span class="summary-val">Talón</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Rx / Analítica</span>
+              <span class="summary-val">Sin osteomielitis ni SIRS</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Signos locales</span>
+              <span class="summary-val">Pus, 2 fístulas, eritema &gt; 2 cm</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Cultivo</span>
+              <span class="summary-val">Sensible Amox/Clav</span>
+            </li>
+            <li class="summary-item">
+              <span class="summary-key">Seguimiento</span>
+              <span class="summary-val">16 fotos (25 abr – 19 jun)</span>
+            </li>
+          </ul>
+
+          <div class="panel-soft">
+            <span class="kpi-label">Registro de tus decisiones</span>
+            <ul class="summary-list" id="sidebar-decisions-list">
+              <li class="summary-item">
+                <span class="summary-key">Fase 1</span>
+                <span class="summary-val" id="side-dec-1">Pendiente</span>
+              </li>
+              <li class="summary-item">
+                <span class="summary-key">Fase 2</span>
+                <span class="summary-val" id="side-dec-2">Pendiente</span>
+              </li>
+              <li class="summary-item">
+                <span class="summary-key">Fase 3</span>
+                <span class="summary-val" id="side-dec-3">Pendiente</span>
+              </li>
+              <li class="summary-item">
+                <span class="summary-key">Fase 4</span>
+                <span class="summary-val" id="side-dec-4">Pendiente</span>
+              </li>
+              <li class="summary-item">
+                <span class="summary-key">Fase 5</span>
+                <span class="summary-val" id="side-dec-5">Pendiente</span>
+              </li>
+            </ul>
+          </div>
+
+          <details class="clinical-notes">
+            <summary>Metadatos del archivo fotográfico (16 registros)</summary>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-bottom: var(--space-xs);">Serie clínica documentada en Atención Primaria entre abril y junio de 2023:</p>
+            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.8125rem; color: var(--on-surface-variant); display: flex; flex-direction: column; gap: var(--space-xs);">
+              <li>25 abr 2023: 3 capturas iniciales (ampollas y fístulas)</li>
+              <li>03 may 2023: 4 capturas (desbridamiento y limpieza)</li>
+              <li>08 may 2023: 3 capturas (reevaluación y apósito)</li>
+              <li>15 may 2023: 1 captura (control evolutivo)</li>
+              <li>29 may 2023: 2 capturas (reducción de eritema)</li>
+              <li>15 jun 2023: 2 capturas (epitelización avanzada)</li>
+              <li>19 jun 2023: 1 captura (cierre clínico)</li>
+            </ul>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const DECISION_CONFIG = {
+      1: {
+        correct: `B`,
+        explanations: {
+          A: `Incorrecto. La ausencia de signos de respuesta inflamatoria sistémica en la analítica y la ausencia de osteomielitis en la radiografía permiten evitar un ingreso innecesario y manejar inicialmente el cuadro en Atención Primaria con seguimiento estrecho.`,
+          B: `Correcto. Sin afectación sistémica ni osteomielitis radiológica, la actitud óptima en Atención Primaria es explorar sistemáticamente la lesión del talón, clasificar su gravedad y planificar curas, muestra profunda y tratamiento.`,
+          C: `Incorrecto. Diferir la exploración y el tratamiento local en un pie diabético doloroso favorece la progresión hacia planos profundos y hueso.`
+        },
+        shortOk: `Manejo en AP`,
+        shortErr: `Revisar actitud`
+      },
+      2: {
+        correct: `B`,
+        explanations: {
+          A: `Incorrecto. El eritema > 2 cm clasifica la infección como Moderada (PEDIS 3), no Leve. Además, el frotis superficial de pus suele contaminarse con flora colonizadora y ofrece menor valor diagnóstico.`,
+          B: `Correcto. Eritema > 2 cm + pus + 2 trayectos fistulosos sin SIRS corresponden a Infección Moderada (PEDIS Grado 3). Limpiar, desbridar y tomar muestra profunda tras retirar tejido desvitalizado optimiza el rendimiento del cultivo.`,
+          C: `Incorrecto. Sin signos de toxicidad sistémica no es PEDIS 4, y obtener cultivo antes o al inicio de la pauta es clave para poder desescalar después.`
+        },
+        shortOk: `PEDIS 3 + muestra`,
+        shortErr: `Revisar PEDIS`
+      },
+      3: {
+        correct: `A`,
+        explanations: {
+          A: `Correcto. Ciprofloxacino + Clindamicina por vía oral cubre adecuadamente cocos grampositivos, anaerobios y bacilos gramnegativos en infección moderada ambulatoria, mientras la descarga estricta del talón protege el lecho frente a nueva presión.`,
+          B: `Incorrecto. La amoxicilina sin inhibidor no cubre S. aureus productor de beta-lactamasas ni gramnegativos habituales, y mantener apoyo sobre el talón perpetúa la lesión.`,
+          C: `Incorrecto. Una infección PEDIS Grado 3 con pus y 2 trayectos fistulosos requiere antibioterapia sistémica junto al tratamiento local.`
+        },
+        shortOk: `Cipro + Clinda`,
+        shortErr: `Revisar pauta`
+      },
+      4: {
+        correct: `B`,
+        explanations: {
+          A: `Incorrecto. Mantener un fármaco que causa intolerancia gástrica importante deteriora la adherencia y expone al paciente a efectos adversos evitables cuando existe una alternativa dirigida sensible.`,
+          B: `Correcto. Confluyen dos criterios claros: efecto adverso digestivo por Clindamicina y confirmación en el antibiograma de sensibilidad a Amoxicilina/Ácido Clavulánico.`,
+          C: `Incorrecto. El antibiograma muestra resistencia a penicilina/amoxicilina sin inhibidor; se requiere la combinación con ácido clavulánico.`
+        },
+        shortOk: `Cultivo + tolerancia`,
+        shortErr: `Revisar cultivo`
+      },
+      5: {
+        correct: `A`,
+        explanations: {
+          A: `Correcto. Desescalar a Amoxicilina/Ácido Clavulánico vía oral ajusta el espectro al antibiograma, elimina la intolerancia gástrica causada por Clindamicina y reduce la exposición innecesaria a biterapia y fluoroquinolona, manteniendo curas y descarga.`,
+          B: `Incorrecto. La desescalada se apoya directamente en el resultado del antibiograma confirmado, nunca es una decisión arbitraria.`,
+          C: `Incorrecto. Las curas locales y la descarga mecánica del talón deben mantenerse hasta el cierre completo del tejido.`
+        },
+        shortOk: `Amox/Clav VO`,
+        shortErr: `Revisar desescalada`
+      }
+    };
+
+    const WOUND_STAGES = [
+      {
+        badge: `25 abr 2023 · 3 registros`,
+        heading: `Día 0 (25/04/2023) — Presentación aguda post-viaje`,
+        summary: `Ampollas en el talón con eritema perilesional > 2 cm, calor, dolor local, exudado purulento y 2 orificios fistulosos.`,
+        care: [
+          `<strong>Ampollas:</strong> valoración de flictenas y drenaje controlado sin dañar el lecho viable.`,
+          `<strong>Desbridamiento y lavado:</strong> limpieza con suero fisiológico, desinfección local y toma de muestra profunda tras desbridar.`,
+          `<strong>Apósito antimicrobiano:</strong> cobertura activa adaptada al drenaje de ambos trayectos.`
+        ],
+        erythemaRx: 66, erythemaRy: 56, erythemaOp: `0.24`,
+        blisterRx: 40, blisterRy: 30, blisterOp: `0.28`,
+        granRx: 14, granRy: 10, granOp: `0.10`,
+        fistulaR: 6,
+        scaleText: `Eritema > 2 cm · Pus y 2 fístulas`,
+        scaleColor: `var(--error)`
+      },
+      {
+        badge: `03 may 2023 · 4 registros`,
+        heading: `Día 8 (03/05/2023) — Desbridamiento y limpieza activa`,
+        summary: `Tras el inicio de descarga y pauta empírica se realiza desbridamiento del techo ampolloso y bordes desvitalizados, mejorando el drenaje de los 2 trayectos.`,
+        care: [
+          `<strong>Desbridamiento:</strong> retirada selectiva de tejido necrótico/despegado para exponer el lecho.`,
+          `<strong>Desinfectante:</strong> lavado suave antiséptico respetando el tejido sano en neoformación.`,
+          `<strong>Apósito antimicrobiano:</strong> gestión del exudado moderado y control de carga bacteriana local.`
+        ],
+        erythemaRx: 54, erythemaRy: 46, erythemaOp: `0.20`,
+        blisterRx: 28, blisterRy: 22, blisterOp: `0.22`,
+        granRx: 22, granRy: 16, granOp: `0.22`,
+        fistulaR: 5,
+        scaleText: `Eritema en descenso · Lecho desbridado`,
+        scaleColor: `var(--data-3)`
+      },
+      {
+        badge: `08 may 2023 · 3 registros`,
+        heading: `Día 13 (08/05/2023) — Reevaluación y desescalada antibiótica`,
+        summary: `Menor edema y menor eritema perilesional. Se ajusta pauta a Amoxicilina/Clavulánico VO por intolerancia gástrica a Clindamicina y sensibilidad en cultivo.`,
+        care: [
+          `<strong>Control local:</strong> ausencia de nuevo acúmulo purulento en los orificios fistulosos.`,
+          `<strong>Apósito antimicrobiano:</strong> mantenimiento mientras persiste exudado de transición.`,
+          `<strong>Descarga del talón:</strong> refuerzo de adherencia a la descarga estricta.`
+        ],
+        erythemaRx: 44, erythemaRy: 36, erythemaOp: `0.16`,
+        blisterRx: 20, blisterRy: 15, blisterOp: `0.15`,
+        granRx: 28, granRy: 20, granOp: `0.30`,
+        fistulaR: 3.5,
+        scaleText: `Eritema < 2 cm · Granulación activa`,
+        scaleColor: `var(--primary)`
+      },
+      {
+        badge: `15 may 2023 · 1 registro`,
+        heading: `Día 20 (15/05/2023) — Consolidación bajo pauta dirigida`,
+        summary: `Buena tolerancia digestiva con Amoxicilina/Clavulánico VO. Trayectos fistulosos en cierre progresivo con tejido de granulación limpio.`,
+        care: [
+          `<strong>Limpieza:</strong> lavado suave con suero fisiológico en cada cura.`,
+          `<strong>Apósito:</strong> transición progresiva hacia apósito de cura en ambiente húmedo según exudado.`,
+          `<strong>Vigilancia:</strong> sin dolor en reposo ni signos de recaída.`
+        ],
+        erythemaRx: 32, erythemaRy: 26, erythemaOp: `0.10`,
+        blisterRx: 14, blisterRy: 10, blisterOp: `0.08`,
+        granRx: 32, granRy: 24, granOp: `0.36`,
+        fistulaR: 2,
+        scaleText: `Trayectos en cierre · Buena evolución`,
+        scaleColor: `var(--primary)`
+      },
+      {
+        badge: `29 may 2023 · 2 registros`,
+        heading: `Día 34 (29/05/2023) — Epitelización centrípeta`,
+        summary: `Desaparición del eritema infeccioso y cierre completo de los orificios fistulosos. Bordes epiteliales avanzando sobre lecho plano.`,
+        care: [
+          `<strong>Protección perilesional:</strong> hidratación de piel íntegra circundante y prevención de maceración.`,
+          `<strong>Descarga:</strong> continuidad de descarga mecánica del talón durante la fase final de epitelización.`,
+          `<strong>Cura húmeda:</strong> espaciamiento de curas según pauta de enfermería.`
+        ],
+        erythemaRx: 22, erythemaRy: 18, erythemaOp: `0.06`,
+        blisterRx: 0, blisterRy: 0, blisterOp: `0`,
+        granRx: 26, granRy: 18, granOp: `0.42`,
+        fistulaR: 0,
+        scaleText: `Sin pus ni eritema · Epitelización`,
+        scaleColor: `var(--secondary)`
+      },
+      {
+        badge: `15 jun 2023 · 2 registros`,
+        heading: `Día 51 (15/06/2023) — Casi resolución cutánea`,
+        summary: `Lesión superficializada y casi completamente reepitelizada, sin dolor a la palpación ni signos inflamatorios.`,
+        care: [
+          `<strong>Apósito protector:</strong> protección mecánica ligera frente a rozamiento.`,
+          `<strong>Educación terapéutica:</strong> revisión diaria del talón y calzado terapéutico tras el viaje/actividad.`
+        ],
+        erythemaRx: 0, erythemaRy: 0, erythemaOp: `0`,
+        blisterRx: 0, blisterRy: 0, blisterOp: `0`,
+        granRx: 14, granRy: 10, granOp: `0.45`,
+        fistulaR: 0,
+        scaleText: `Reepitelización avanzada`,
+        scaleColor: `var(--secondary)`
+      },
+      {
+        badge: `19 jun 2023 · 1 registro`,
+        heading: `Día 55 (19/06/2023) — Resolución clínica y alta de curas`,
+        summary: `Cierre epitelial completo del talón sin secuelas osteoarticulares ni recidiva infecciosa. Alta del episodio agudo con plan preventivo de pie diabético.`,
+        care: [
+          `<strong>Prevención secundaria:</strong> calzado adecuado sin costuras internas ni presión en calcáneo.`,
+          `<strong>Seguimiento en AP:</strong> inspección periódica en consulta de crónicos.`
+        ],
+        erythemaRx: 0, erythemaRy: 0, erythemaOp: `0`,
+        blisterRx: 0, blisterRy: 0, blisterOp: `0`,
+        granRx: 6, granRy: 5, granOp: `0.30`,
+        fistulaR: 0,
+        scaleText: `Lesión cerrada · Resolución completa`,
+        scaleColor: `var(--secondary)`
+      }
+    ];
+
+    const CARE_PILLARS = {
+      ampollas: {
+        title: `Manejo de ampollas por fricción/presión`,
+        body: `En el talón tras un viaje prolongado, las flictenas tensas o con contenido turbio deben puncionarse de forma estéril o retirar el techo necrótico si ya está roto para evaluar la profundidad real del lecho y evitar acúmulo de exudado purulento bajo la epidermis despegada.`
+      },
+      desbridamiento: {
+        title: `Desbridamiento selectivo del lecho y trayectos`,
+        body: `Eliminar tejido desvitalizado, esfacelos y callosidad perilesional permite drenar los 2 orificios fistulosos, reducir la carga bacteriana y obtener una muestra profunda válida para cultivo microbiológico.`
+      },
+      desinfectante: {
+        title: `Limpieza y uso racional de desinfectantes`,
+        body: `Irrigar con suero fisiológico a presión suave para arrastrar detritus y pus. Emplear antisépticos locales bien tolerados (como polihexanida/PHMB o clorhexidina acuosa diluida en fase inicial) evitando agentes citotóxicos que retrasen la granulación.`
+      },
+      apositos: {
+        title: `Selección de apósitos antimicrobianos`,
+        body: `Durante la fase exudativa e infectada (PEDIS 3), utilizar apósitos con plata, PHMB o cadexómero yodado adaptados al volumen de exudado para controlar el biofilm y proteger la piel perilesional sin macerarla.`
+      }
+    };
+
+    const OFFLOADING_INFO = {
+      estricta: {
+        badge: `Presión en talón: Descargado (0% apoyo)`,
+        badgeStatus: `ok`,
+        title: `Descarga estricta: pilar imprescindible`,
+        desc: `Sin descarga real del talón, cada paso comprime los trayectos fistulosos, perpetúa la isquemia local y bloquea la cicatrización, incluso con el antibiótico correcto. Indicar reposo relativo inicial y dispositivo de descarga posterior/talonera de suspensión.`,
+        tone: `ok`,
+        padColor: `var(--tertiary)`,
+        heelColor: `var(--tertiary)`,
+        svgText: `Talón en descarga libre · Sin cizallamiento`,
+        svgSub: `Apoyo redistribuido fuera del calcáneo`
+      },
+      plantilla: {
+        badge: `Presión en talón: Parcial / Insuficiente`,
+        badgeStatus: `warn`,
+        title: `Plantilla blanda convencional: insuficiente en fase aguda`,
+        desc: `Una plantilla acolchada dentro del zapato habitual atenúa mínimamente el impacto pero no elimina la carga ni la fricción sobre las ampollas y fístulas del talón durante la marcha.`,
+        tone: `warn`,
+        padColor: `var(--data-3)`,
+        heelColor: `var(--data-3)`,
+        svgText: `Persiste presión moderada en el talón`,
+        svgSub: `Riesgo de retraso en el cierre fistuloso`
+      },
+      calzado: {
+        badge: `Presión en talón: Sobrecarga crítica`,
+        badgeStatus: `alert`,
+        title: `Calzado habitual sin descarga: contraindicado`,
+        desc: `Mantener el apoyo plantar directo y el roce del contrafuerte sobre la lesión del talón agrava el edema, empeora el dolor y favorece la extensión profunda de la infección.`,
+        tone: `alert`,
+        padColor: `var(--error)`,
+        heelColor: `var(--error)`,
+        svgText: `Impacto y cizallamiento directo en talón`,
+        svgSub: `Alta probabilidad de fracaso terapéutico`
+      }
+    };
+
+    const ANTIBIOGRAM_DETAILS = {
+      amoxclav: {
+        tone: `ok`,
+        title: `Amoxicilina / Ácido Clavulánico — Sensible (S)`,
+        body: `El antibiograma confirma sensibilidad a Amoxicilina/Ácido Clavulánico. Permite cubrir adecuadamente el espectro aislado en una sola pauta oral, retirando la Clindamicina mal tolerada y simplificando la biterapia empírica.`
+      },
+      cipro: {
+        tone: `info`,
+        title: `Ciprofloxacino — Sensible (S)`,
+        body: `Formaba parte de la biterapia empírica inicial junto a Clindamicina. Una vez confirmada sensibilidad a Amoxicilina/Clavulánico en monoterapia oral, se desescala para evitar exposición innecesaria a fluoroquinolona.`
+      },
+      clinda: {
+        tone: `alert`,
+        title: `Clindamicina — Suspendida por intolerancia gástrica`,
+        body: `Aunque se utilizó de forma empírica inicial, el paciente presentó epigastralgia y molestias gástricas importantes. La disponibilidad de Amoxicilina/Clavulánico sensible permite suspenderla de inmediato.`
+      },
+      ampicilina: {
+        tone: `alert`,
+        title: `Penicilina / Amoxicilina simple — Resistente (R)`,
+        body: `La resistencia impide usar amoxicilina sin inhibidor de beta-lactamasas. Es imprescindible asociar Ácido Clavulánico conforme al antibiograma.`
+      }
+    };
+
+    let appState = {
+      currentPhase: 1,
+      decisions: {},
+      pedisChecks: {
+        pus: true,
+        fistula: true,
+        eritema: true,
+        calor: true,
+        sirs: false
+      },
+      woundStage: 0,
+      carePillar: `ampollas`,
+      offloading: `estricta`,
+      abxRow: `amoxclav`,
+      rxFocus: `cortical`
+    };
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback when running outside host container
+      }
+    }
+
+    function setInlineStatus(text) {
+      const el = document.getElementById(`global-status-msg`);
+      if (el) el.textContent = text;
+    }
+
+    function goToPhase(phaseNum) {
+      const target = Math.max(1, Math.min(5, Number(phaseNum) || 1));
+      appState.currentPhase = target;
+
+      for (let i = 1; i <= 5; i += 1) {
+        const view = document.getElementById(`phase-view-${i}`);
+        const tab = document.getElementById(`tab-phase-${i}`);
+        if (view) view.hidden = (i !== target);
+        if (tab) tab.setAttribute(`aria-selected`, i === target ? `true` : `false`);
+      }
+      updateKpis();
+      persistState();
+    }
+
+    function setRxFocus(mode) {
+      appState.rxFocus = mode;
+      const btnCortical = document.getElementById(`rx-btn-cortical`);
+      const btnTejidos = document.getElementById(`rx-btn-tejidos`);
+      const ring = document.getElementById(`rx-focus-ring`);
+      const lbl = document.getElementById(`rx-svg-label`);
+      const sub = document.getElementById(`rx-svg-sub`);
+
+      if (btnCortical) btnCortical.setAttribute(`aria-pressed`, mode === `cortical` ? `true` : `false`);
+      if (btnTejidos) btnTejidos.setAttribute(`aria-pressed`, mode === `tejidos` ? `true` : `false`);
+
+      if (ring && lbl && sub) {
+        if (mode === `cortical`) {
+          ring.setAttribute(`cx`, `88`);
+          ring.setAttribute(`cy`, `66`);
+          lbl.textContent = `Cortical íntegra · Sin osteólisis`;
+          sub.textContent = `Sin reacción perióstica ni secuestro óseo`;
+        } else {
+          ring.setAttribute(`cx`, `58`);
+          ring.setAttribute(`cy`, `76`);
+          lbl.textContent = `Aumento de volumen local sin gas`;
+          sub.textContent = `Edema superficial sin enfisema subcutáneo`;
+        }
+      }
+      persistState();
+    }
+
+    function recalculatePedis() {
+      const pusEl = document.getElementById(`chk-pus`);
+      const fisEl = document.getElementById(`chk-fistula`);
+      const eriEl = document.getElementById(`chk-eritema`);
+      const calEl = document.getElementById(`chk-calor`);
+      const sirEl = document.getElementById(`chk-sirs`);
+
+      const checks = {
+        pus: Boolean(pusEl && pusEl.checked),
+        fistula: Boolean(fisEl && fisEl.checked),
+        eritema: Boolean(eriEl && eriEl.checked),
+        calor: Boolean(calEl && calEl.checked),
+        sirs: Boolean(sirEl && sirEl.checked)
+      };
+      appState.pedisChecks = checks;
+
+      const badge = document.getElementById(`pedis-live-badge`);
+      const box = document.getElementById(`pedis-result-box`);
+      const title = document.getElementById(`pedis-result-title`);
+      const desc = document.getElementById(`pedis-result-desc`);
+
+      if (!badge || !box || !title || !desc) return;
+
+      if (checks.sirs) {
+        badge.dataset.status = `alert`;
+        badge.textContent = `PEDIS Grado 4 · Infección Grave`;
+        box.dataset.tone = `alert`;
+        title.textContent = `Resultado simulado: Infección Grave (PEDIS Grado 4)`;
+        desc.textContent = `Si hubiera toxicidad sistémica (SIRS) requeriría derivación hospitalaria urgente y antibioterapia intravenosa. En este paciente los signos sistémicos son negativos.`;
+      } else if (checks.eritema || checks.fistula) {
+        badge.dataset.status = `warn`;
+        badge.textContent = `PEDIS Grado 3 · Infección Moderada`;
+        box.dataset.tone = `warn`;
+        title.textContent = `Resultado: Infección Moderada (PEDIS Grado 3)`;
+        desc.textContent = `La presencia de eritema > 2 cm y trayectos fistulosos con pus, en ausencia de criterios de respuesta inflamatoria sistémica (SIRS), define una infección moderada tributaria de antibioterapia sistémica, desbridamiento y descarga estricta.`;
+      } else if (checks.pus || checks.calor) {
+        badge.dataset.status = `info`;
+        badge.textContent = `PEDIS Grado 2 · Infección Leve`;
+        box.dataset.tone = `info`;
+        title.textContent = `Resultado simulado: Infección Leve (PEDIS Grado 2)`;
+        desc.textContent = `Sin eritema > 2 cm ni afectación profunda (trayectos fistulosos) correspondería a infección leve. Recuerda que nuestro caso sí presenta ambos hallazgos.`;
+      } else {
+        badge.dataset.status = `ok`;
+        badge.textContent = `PEDIS Grado 1 · Sin infección`;
+        box.dataset.tone = `ok`;
+        title.textContent = `Resultado simulado: Sin criterios de infección (PEDIS Grado 1)`;
+        desc.textContent = `Marca los signos clínicos explorados en el talón para clasificar correctamente el episodio.`;
+      }
+      persistState();
+    }
+
+    function selectWoundStage(idx) {
+      const stageIndex = Math.max(0, Math.min(WOUND_STAGES.length - 1, Number(idx) || 0));
+      appState.woundStage = stageIndex;
+      const stage = WOUND_STAGES[stageIndex];
+
+      document.querySelectorAll(`.date-pill`).forEach((btn) => {
+        const isTarget = Number(btn.dataset.stage) === stageIndex;
+        btn.setAttribute(`aria-pressed`, isTarget ? `true` : `false`);
+      });
+
+      const countEl = document.getElementById(`timeline-photo-count`);
+      const headEl = document.getElementById(`stage-heading`);
+      const sumEl = document.getElementById(`stage-summary`);
+      const listEl = document.getElementById(`stage-care-list`);
+      if (countEl) countEl.textContent = stage.badge;
+      if (headEl) headEl.textContent = stage.heading;
+      if (sumEl) sumEl.textContent = stage.summary;
+      if (listEl) {
+        listEl.innerHTML = stage.care.map((item) => `<li>${item}</li>`).join(``);
+      }
+
+      const ery = document.getElementById(`svg-erythema`);
+      const bli = document.getElementById(`svg-blister`);
+      const gra = document.getElementById(`svg-granulation`);
+      const f1 = document.getElementById(`svg-fistula-1`);
+      const f2 = document.getElementById(`svg-fistula-2`);
+      const scl = document.getElementById(`svg-scale-label`);
+
+      if (ery) {
+        ery.setAttribute(`rx`, String(stage.erythemaRx));
+        ery.setAttribute(`ry`, String(stage.erythemaRy));
+        ery.setAttribute(`fill-opacity`, stage.erythemaOp);
+        ery.setAttribute(`stroke-opacity`, stage.erythemaRx > 0 ? `1` : `0`);
+      }
+      if (bli) {
+        bli.setAttribute(`rx`, String(stage.blisterRx));
+        bli.setAttribute(`ry`, String(stage.blisterRy));
+        bli.setAttribute(`fill-opacity`, stage.blisterOp);
+        bli.setAttribute(`stroke-opacity`, stage.blisterRx > 0 ? `1` : `0`);
+      }
+      if (gra) {
+        gra.setAttribute(`rx`, String(stage.granRx));
+        gra.setAttribute(`ry`, String(stage.granRy));
+        gra.setAttribute(`fill-opacity`, stage.granOp);
+      }
+      if (f1 && f2) {
+        f1.setAttribute(`r`, String(stage.fistulaR));
+        f2.setAttribute(`r`, String(stage.fistulaR));
+      }
+      if (scl) {
+        scl.textContent = stage.scaleText;
+        scl.setAttribute(`fill`, stage.scaleColor);
+      }
+      persistState();
+    }
+
+    function selectCarePillar(pillar) {
+      const key = CARE_PILLARS[pillar] ? pillar : `ampollas`;
+      appState.carePillar = key;
+      document.querySelectorAll(`[data-care]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.care === key ? `true` : `false`);
+      });
+      const titleEl = document.getElementById(`care-pillar-title`);
+      const bodyEl = document.getElementById(`care-pillar-body`);
+      if (titleEl) titleEl.textContent = CARE_PILLARS[key].title;
+      if (bodyEl) bodyEl.textContent = CARE_PILLARS[key].body;
+      persistState();
+    }
+
+    function selectOffloading(mode) {
+      const key = OFFLOADING_INFO[mode] ? mode : `estricta`;
+      appState.offloading = key;
+      const info = OFFLOADING_INFO[key];
+
+      document.querySelectorAll(`[data-offload]`).forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.offload === key ? `true` : `false`);
+      });
+
+      const badge = document.getElementById(`offload-badge`);
+      const callout = document.getElementById(`offload-callout`);
+      const title = document.getElementById(`offload-title`);
+      const desc = document.getElementById(`offload-desc`);
+      const pad = document.getElementById(`svg-offload-pad`);
+      const heel = document.getElementById(`svg-heel-pressure`);
+      const t1 = document.getElementById(`svg-offload-text`);
+      const t2 = document.getElementById(`svg-offload-sub`);
+
+      if (badge) {
+        badge.textContent = info.badge;
+        badge.dataset.status = info.badgeStatus;
+      }
+      if (callout) callout.dataset.tone = info.tone;
+      if (title) title.textContent = info.title;
+      if (desc) desc.textContent = info.desc;
+      if (pad) {
+        pad.setAttribute(`fill`, info.padColor);
+        pad.setAttribute(`stroke`, info.padColor);
+      }
+      if (heel) {
+        heel.setAttribute(`fill`, info.heelColor);
+        heel.setAttribute(`stroke`, info.heelColor);
+      }
+      if (t1) {
+        t1.textContent = info.svgText;
+        t1.setAttribute(`fill`, info.heelColor);
+      }
+      if (t2) t2.textContent = info.svgSub;
+
+      persistState();
+    }
+
+    function selectAntibiogramRow(abx) {
+      const key = ANTIBIOGRAM_DETAILS[abx] ? abx : `amoxclav`;
+      appState.abxRow = key;
+      const info = ANTIBIOGRAM_DETAILS[key];
+
+      document.querySelectorAll(`[data-abx]`).forEach((row) => {
+        row.dataset.selected = row.dataset.abx === key ? `true` : `false`;
+      });
+
+      const box = document.getElementById(`abx-detail-box`);
+      const title = document.getElementById(`abx-detail-title`);
+      const body = document.getElementById(`abx-detail-body`);
+      if (box) box.dataset.tone = info.tone;
+      if (title) title.textContent = info.title;
+      if (body) body.textContent = info.body;
+
+      persistState();
+    }
+
+    function answerDecision(phaseNum, optionLetter) {
+      const cfg = DECISION_CONFIG[phaseNum];
+      if (!cfg) return;
+      appState.decisions[String(phaseNum)] = optionLetter;
+      renderDecisionState(phaseNum);
+      updateKpis();
+      persistState();
+    }
+
+    function renderDecisionState(phaseNum) {
+      const cfg = DECISION_CONFIG[phaseNum];
+      if (!cfg) return;
+      const chosen = appState.decisions[String(phaseNum)];
+
+      document.querySelectorAll(`.option-btn[data-phase="${phaseNum}"]`).forEach((btn) => {
+        const opt = btn.dataset.opt;
+        if (!chosen) {
+          btn.removeAttribute(`data-state`);
+        } else if (opt === chosen) {
+          btn.dataset.state = (opt === cfg.correct) ? `selected-correct` : `selected-wrong`;
+        } else {
+          btn.removeAttribute(`data-state`);
+        }
+      });
+
+      const fbContainer = document.getElementById(`feedback-phase-${phaseNum}`);
+      const dot = document.getElementById(`dot-phase-${phaseNum}`);
+      const sideDec = document.getElementById(`side-dec-${phaseNum}`);
+
+      if (chosen) {
+        const isOk = chosen === cfg.correct;
+        if (fbContainer) {
+          const tone = isOk ? `ok` : `alert`;
+          const titleText = isOk ? `Criterio clínico validado` : `Revisa el razonamiento clínico`;
+          fbContainer.innerHTML = `<div class="callout" data-tone="${tone}"><span class="callout-title">${titleText}</span><p>${cfg.explanations[chosen]}</p></div>`;
+        }
+        if (dot) dot.dataset.done = isOk ? `true` : `false`;
+        if (sideDec) sideDec.textContent = isOk ? cfg.shortOk : cfg.shortErr;
+      } else {
+        if (fbContainer) fbContainer.innerHTML = ``;
+        if (dot) dot.dataset.done = `false`;
+        if (sideDec) sideDec.textContent = `Pendiente`;
+      }
+    }
+
+    function updateKpis() {
+      const dec = appState.decisions;
+      let completedCount = 0;
+      let correctCount = 0;
+      for (let i = 1; i <= 5; i += 1) {
+        const choice = dec[String(i)];
+        if (choice) {
+          completedCount += 1;
+          if (choice === DECISION_CONFIG[i].correct) {
+            correctCount += 1;
+          }
+        }
+      }
+
+      const sevCard = document.getElementById(`kpi-severity-card`);
+      const sevVal = document.getElementById(`kpi-severity-value`);
+      const sevCap = document.getElementById(`kpi-severity-caption`);
+      if (sevCard && sevVal && sevCap) {
+        if (dec[`2`] === `B` || appState.currentPhase >= 3) {
+          sevCard.dataset.status = `warn`;
+          sevVal.textContent = `PEDIS 3 · Moderada`;
+          sevCap.textContent = `Eritema > 2 cm + pus + 2 fístulas`;
+        } else {
+          sevCard.dataset.status = `warn`;
+          sevVal.textContent = `Pendiente de explorar`;
+          sevCap.textContent = `Evalúa signos locales en Fase 2`;
+        }
+      }
+
+      const thCard = document.getElementById(`kpi-therapy-card`);
+      const thVal = document.getElementById(`kpi-therapy-value`);
+      const thCap = document.getElementById(`kpi-therapy-caption`);
+      if (thCard && thVal && thCap) {
+        if (dec[`5`] === `A` || appState.currentPhase === 5) {
+          thCard.dataset.status = `ok`;
+          thVal.textContent = `Amoxicilina/Clavulánico VO`;
+          thCap.textContent = `Desescalada dirigida + descarga`;
+          thCap.dataset.tone = `ok`;
+        } else if (dec[`3`] === `A` || appState.currentPhase >= 3) {
+          thCard.dataset.status = `info`;
+          thVal.textContent = `Ciprofloxacino + Clindamicina`;
+          thCap.textContent = `Empírico oral + descarga estricta`;
+          thCap.removeAttribute(`data-tone`);
+        } else {
+          thCard.dataset.status = `info`;
+          thVal.textContent = `Sin pauta iniciada`;
+          thCap.textContent = `Pendiente de decisión empírica`;
+          thCap.removeAttribute(`data-tone`);
+        }
+      }
+
+      const prVal = document.getElementById(`kpi-progress-value`);
+      const prCap = document.getElementById(`kpi-progress-caption`);
+      if (prVal) prVal.textContent = `${completedCount} / 5 decisiones`;
+      if (prCap) prCap.textContent = `Fase ${appState.currentPhase} de 5 · ${correctCount} aciertos`;
+    }
+
+    function handleResetSimulation(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-arm`);
+        btn.textContent = `Confirmar reinicio`;
+        setInlineStatus(`Pulsa de nuevo "Confirmar reinicio" para restaurar el caso clínico.`);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-arm`);
+      btn.textContent = `Reiniciar caso`;
+
+      appState = {
+        currentPhase: 1,
+        decisions: {},
+        pedisChecks: { pus: true, fistula: true, eritema: true, calor: true, sirs: false },
+        woundStage: 0,
+        carePillar: `ampollas`,
+        offloading: `estricta`,
+        abxRow: `amoxclav`,
+        rxFocus: `cortical`
+      };
+      restoreUiFromState();
+      persistState();
+      setInlineStatus(`Caso clínico reiniciado a la Fase 1.`);
+    }
+
+    function exportClinicalSummary() {
+      const lines = [
+        `RESUMEN CLÍNICO — INFECCIÓN DE PIE DIABÉTICO MODERADA (ATENCIÓN PRIMARIA)`,
+        `=========================================================================`,
+        `Paciente: Varón de 48 años procedente de Senegal, lesión en el talón tras viaje.`,
+        `Fase 1 (Evaluación inicial): Radiografía de pie y analítica sin signos de osteomielitis ni afectación sistémica.`,
+        `Fase 2 (Exploración): Pus, 2 orificios/trayectos fistulosos, eritema > 2 cm, calor y dolor local -> PEDIS Grado 3 (Infección Moderada).`,
+        `Curas locales: Manejo de ampollas, desbridamiento, limpieza/desinfección y apósitos antimicrobianos.`,
+        `Fase 3 (Tratamiento empírico): Ciprofloxacino + Clindamicina VO + descarga mecánica estricta del talón.`,
+        `Fase 4 (Reevaluación): Intolerancia y molestias gástricas con Clindamicina; cultivo confirma sensibilidad a Amoxicilina/Ácido Clavulánico.`,
+        `Fase 5 (Desescalada): Ajuste a Amoxicilina/Ácido Clavulánico VO dirigido según antibiograma, con resolución clínica (25/04/2023 - 19/06/2023).`,
+        ``,
+        `Decisiones registradas en el simulador:`
+      ];
+      for (let i = 1; i <= 5; i += 1) {
+        const chosen = appState.decisions[String(i)] || `Sin responder`;
+        const status = chosen === DECISION_CONFIG[i].correct ? `Correcta` : (chosen === `Sin responder` ? `Pendiente` : `A revisar`);
+        lines.push(`- Fase ${i}: Opción ${chosen} (${status})`);
+      }
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `resumen_pie_diabetico_ap.txt`
+        });
+        setInlineStatus(`Resumen clínico descargado como resumen_pie_diabetico_ap.txt.`);
+      } else {
+        setInlineStatus(`Resumen generado (descarga disponible dentro del visor de Notebook).`);
+      }
+    }
+
+    function restoreUiFromState() {
+      const pusEl = document.getElementById(`chk-pus`);
+      const fisEl = document.getElementById(`chk-fistula`);
+      const eriEl = document.getElementById(`chk-eritema`);
+      const calEl = document.getElementById(`chk-calor`);
+      const sirEl = document.getElementById(`chk-sirs`);
+      if (pusEl) pusEl.checked = Boolean(appState.pedisChecks.pus);
+      if (fisEl) fisEl.checked = Boolean(appState.pedisChecks.fistula);
+      if (eriEl) eriEl.checked = Boolean(appState.pedisChecks.eritema);
+      if (calEl) calEl.checked = Boolean(appState.pedisChecks.calor);
+      if (sirEl) sirEl.checked = Boolean(appState.pedisChecks.sirs);
+
+      recalculatePedis();
+      setRxFocus(appState.rxFocus || `cortical`);
+      selectWoundStage(appState.woundStage || 0);
+      selectCarePillar(appState.carePillar || `ampollas`);
+      selectOffloading(appState.offloading || `estricta`);
+      selectAntibiogramRow(appState.abxRow || `amoxclav`);
+
+      for (let i = 1; i <= 5; i += 1) {
+        renderDecisionState(i);
+      }
+      goToPhase(appState.currentPhase || 1);
+    }
+
+    async function initSimulator() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              currentPhase: saved.currentPhase || 1,
+              decisions: saved.decisions || {},
+              pedisChecks: saved.pedisChecks || appState.pedisChecks,
+              woundStage: typeof saved.woundStage === `number` ? saved.woundStage : 0,
+              carePillar: saved.carePillar || `ampollas`,
+              offloading: saved.offloading || `estricta`,
+              abxRow: saved.abxRow || `amoxclav`,
+              rxFocus: saved.rxFocus || `cortical`
+            };
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults
+      }
+
+      restoreUiFromState();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initSimulator);
+  </script>
+</body>
+</html>
